@@ -13,6 +13,7 @@ const CAMPOS_ORDEN = {
   nombre: 'v.nombre',
   edad: 'v.edad',
   circuito: 'v.circuito',
+  domicilio: 'v.domicilio',
   sexo: 'v.sexo',
 };
 
@@ -93,11 +94,21 @@ class PadronRepository {
     const condiciones = [];
     const params = [];
 
-    if (filtros.busqueda) {
-      params.push(`%${filtros.busqueda.toLowerCase()}%`);
+    // Cada palabra tiene que aparecer en el DNI, el nombre o el apellido: así "garcia juan"
+    // (o "García, Juan") encuentra a García, Juan, que con un solo LIKE sobre el texto entero
+    // no aparecía porque ningún campo contiene los dos.
+    const palabras = String(filtros.busqueda || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+    for (const palabra of palabras) {
+      params.push(`%${palabra}%`);
       condiciones.push(
         `(v.dni LIKE $${params.length} OR LOWER(v.nombre) LIKE $${params.length} OR LOWER(v.apellido) LIKE $${params.length})`,
       );
+    }
+    // Dirección: cada palabra tiene que estar en el domicilio ("piacenza 596").
+    const palabrasDomicilio = String(filtros.domicilio || '').toLowerCase().split(/\s+/).filter(Boolean);
+    for (const palabra of palabrasDomicilio) {
+      params.push(`%${palabra}%`);
+      condiciones.push(`LOWER(v.domicilio) LIKE $${params.length}`);
     }
     if (filtros.circuito) {
       params.push(filtros.circuito);

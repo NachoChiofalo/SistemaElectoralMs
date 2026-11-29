@@ -139,6 +139,13 @@ class PadronComponent {
                 <button type="button" id="padron-rate-banner-retry" class="btn btn-secondary btn-sm">Reintentar</button>
             </div>
 
+            <!-- El buscador es el filtro que más se usa: vive fuera del panel de filtros para que
+                 en el móvil, donde ese panel es una pantalla aparte, siga a la vista. -->
+            <div class="padron-busqueda">
+                <label for="filtro-busqueda" class="padron-busqueda-label">Buscar</label>
+                <input type="search" id="filtro-busqueda" placeholder="DNI, apellido o nombre…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            </div>
+
             <div class="padron-filtros" id="filtros-container">
                 <div class="filtros-header mobile-only">
                     <h2><i class="fas fa-filter" aria-hidden="true"></i> Filtros</h2>
@@ -148,14 +155,8 @@ class PadronComponent {
                 </div>
                 <div class="filtros-row">
                     <div class="filtro-item">
-                        <label for="filtro-busqueda">Buscar</label>
-                        <input type="search" id="filtro-busqueda" placeholder="DNI, nombre o apellido…" autocomplete="off" spellcheck="false">
-                    </div>
-                    <div class="filtro-item">
-                        <label for="filtro-circuito">Circuito</label>
-                        <select id="filtro-circuito">
-                            <option value="">Todos los circuitos</option>
-                        </select>
+                        <label for="filtro-direccion">Dirección</label>
+                        <input type="search" id="filtro-direccion" placeholder="Calle o número…" autocomplete="off" spellcheck="false" enterkeyhint="search">
                     </div>
                     <div class="filtro-item">
                         <label for="filtro-sexo">Sexo</label>
@@ -222,7 +223,7 @@ class PadronComponent {
                                 <th scope="col" class="sortable" aria-sort="ascending"><button type="button" class="th-orden" data-campo="apellido">Apellido</button></th>
                                 <th scope="col" class="sortable" aria-sort="none"><button type="button" class="th-orden" data-campo="nombre">Nombre</button></th>
                                 <th scope="col" class="sortable" aria-sort="none"><button type="button" class="th-orden" data-campo="edad">Edad</button></th>
-                                <th scope="col" class="sortable" aria-sort="none"><button type="button" class="th-orden" data-campo="circuito">Circuito</button></th>
+                                <th scope="col" class="sortable" aria-sort="none"><button type="button" class="th-orden" data-campo="domicilio">Dirección</button></th>
                                 <th scope="col" class="sortable" aria-sort="none"><button type="button" class="th-orden" data-campo="sexo">Sexo</button></th>
                                 <th scope="col">Opción política</th>
                                 <!-- Observación, Teléfono y Condiciones dejaron de ser
@@ -412,11 +413,12 @@ class PadronComponent {
         on('btn-aplicar-filtros', 'click', () => this.aplicarFiltros());
         on('btn-limpiar-filtros', 'click', () => this.limpiarFiltros());
         on('filtro-busqueda', 'keydown', (e) => { if (e.key === 'Enter') this.aplicarFiltros(); });
+        on('filtro-direccion', 'keydown', (e) => { if (e.key === 'Enter') this.aplicarFiltros(); });
 
         // Auto-aplicar filtros en móvil cuando cambian
         if (window.innerWidth <= 768) {
             on('filtro-busqueda',        'input',  this.debounce(() => this.aplicarFiltros(), 500));
-            on('filtro-circuito',        'change', () => this.aplicarFiltros());
+            on('filtro-direccion',       'input',  this.debounce(() => this.aplicarFiltros(), 500));
             on('filtro-sexo',            'change', () => this.aplicarFiltros());
             on('filtro-opcion-politica', 'change', () => this.aplicarFiltros());
             on('filtro-sin-relevamiento','change', () => this.aplicarFiltros());
@@ -662,7 +664,7 @@ class PadronComponent {
                     <td class="apellido" data-label="Apellido">${apellido}</td>
                     <td data-label="Nombre">${nombre}</td>
                     <td class="edad" data-label="Edad">${escaparHtml(votante.edad)}</td>
-                    <td data-label="Circuito">${escaparHtml(votante.circuito)}</td>
+                    <td class="direccion" data-label="Dirección">${escaparHtml(votante.domicilio)}</td>
                     <td data-label="Sexo">${escaparHtml(votante.sexo)}</td>
                     <td data-label="Opción política">
                         <div class="radio-group" role="radiogroup" aria-label="Opción política de ${apellido}, ${nombre}">
@@ -812,7 +814,7 @@ class PadronComponent {
 
             <dl class="panel-datos">
                 <div><dt>Edad</dt><dd>${escaparHtml(votante.edad)}</dd></div>
-                <div><dt>Circuito</dt><dd>${escaparHtml(votante.circuito)}</dd></div>
+                <div><dt>Dirección</dt><dd>${escaparHtml(votante.domicilio)}</dd></div>
                 <div><dt>Sexo</dt><dd>${votante.sexo === 'F' ? 'Femenino' : 'Masculino'}</dd></div>
             </dl>
 
@@ -1450,7 +1452,7 @@ class PadronComponent {
     aplicarFiltros() {
         this.estado.filtros = {
             busqueda: document.getElementById('filtro-busqueda').value,
-            circuito: document.getElementById('filtro-circuito').value,
+            domicilio: document.getElementById('filtro-direccion').value,
             sexo: document.getElementById('filtro-sexo').value,
             opcionPolitica: document.getElementById('filtro-opcion-politica').value,
             sinRelevamiento: document.getElementById('filtro-sin-relevamiento').checked
@@ -1465,7 +1467,7 @@ class PadronComponent {
      */
     limpiarFiltros() {
         document.getElementById('filtro-busqueda').value = '';
-        document.getElementById('filtro-circuito').value = '';
+        document.getElementById('filtro-direccion').value = '';
         document.getElementById('filtro-sexo').value = '';
         document.getElementById('filtro-opcion-politica').value = '';
         document.getElementById('filtro-sin-relevamiento').checked = false;
@@ -1507,10 +1509,8 @@ class PadronComponent {
                 opciones.map(o => `<option value="${escaparHtml(o.codigo)}">${escaparHtml(o.etiqueta)}</option>`).join('');
             selectOpcion.value = elegida;
 
-            const selectCircuito = document.getElementById('filtro-circuito');
-            const circuitos = Array.isArray(filtros?.circuitos) ? filtros.circuitos : [];
-            selectCircuito.innerHTML = '<option value="">Todos los circuitos</option>' +
-                circuitos.map(c => `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`).join('');
+            // Ya no hay filtro por circuito; la lista sigue haciendo falta para el alta de votantes.
+            this.circuitos = Array.isArray(filtros?.circuitos) ? filtros.circuitos : [];
             return true;
         } catch (error) {
             console.error('Error al cargar filtros:', error);
@@ -1528,13 +1528,12 @@ class PadronComponent {
     abrirModalNuevoVotante() {
         // Poblar circuitos en el select del modal
         const selectCircuito = document.getElementById('nuevo-circuito');
-        const filtroCircuito = document.getElementById('filtro-circuito');
-        if (filtroCircuito && selectCircuito) {
+        if (selectCircuito) {
             selectCircuito.replaceChildren(new Option('Seleccionar circuito', ''));
-            Array.from(filtroCircuito.options).forEach(opt => {
+            (this.circuitos || []).forEach(c => {
                 // Option() asigna texto y valor sin parsear HTML: un circuito con
                 // comillas o `<` no puede salirse del <option> (FE-004).
-                if (opt.value) selectCircuito.appendChild(new Option(opt.textContent, opt.value));
+                selectCircuito.appendChild(new Option(c, c));
             });
         }
 

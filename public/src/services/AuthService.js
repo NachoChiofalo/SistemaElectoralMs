@@ -6,10 +6,97 @@ class AuthService {
         this.api = apiService;
         this.token = localStorage.getItem('authToken');
         this.user = JSON.parse(localStorage.getItem('userData') || 'null');
+        this.refreshToken = localStorage.getItem('refreshToken');
+        this.renovando = null;
         this.verifyInterval = null;
-        
+
+        // El refresh token es de un solo uso y la sesión es única: si otra pestaña renueva, el
+        // token que esta tiene en memoria deja de valer. Se adopta el nuevo en vez de chocar
+        // con un 401 que cerraría la sesión de todas las pestañas.
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'authToken' && e.newValue) this._adoptar(e.newValue);
+        });
+
         // Iniciar verificación periódica del token
         this.startTokenVerification();
+    }
+
+    /** Toma como propio el token que otra pestaña dejó en localStorage. */
+    _adoptar(token) {
+        this.token = token;
+        this.refreshToken = localStorage.getItem('refreshToken');
+        this.api.setAuthToken(token);
+    }
+
+    /**
+     * Cuándo vence un access token (ms desde epoch), leído de su payload. No verifica la
+     * firma —eso es del servidor—, sólo sirve para renovar antes de que venza.
+     */
+    _expiraEn(token) {
+        try {
+            const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const { exp } = JSON.parse(atob(payload));
+            return Number.isFinite(exp) ? exp * 1000 : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Renueva la sesión con el refresh token. `true` si quedó un token vigente; `false` si el
+     * servidor rechazó el refresh (sesión de verdad perdida). Un error de red o un 5xx se
+     * lanza: no es lo mismo que "tu sesión terminó".
+     *
+     * Las llamadas simultáneas comparten un solo pedido: el refresh token se consume al usarse.
+     */
+    renovarSesion() {
+        if (!this.renovando) {
+            this.renovando = this._renovar().finally(() => { this.renovando = null; });
+        }
+        return this.renovando;
+    }
+
+    async _renovar() {
+        // Otra pestaña pudo haber renovado ya.
+        const guardado = localStorage.getItem('authToken');
+        if (guardado && guardado !== this.token) {
+            this._adoptar(guardado);
+            return true;
+        }
+
+        if (!this.refreshToken) return false;
+
+        try {
+            const respuesta = await this.api.request('/api/auth/refresh', {
+                method: 'POST',
+                body: JSON.stringify({ refreshToken: this.refreshToken })
+            });
+            if (!respuesta?.success) return false;
+
+            this.token = respuesta.data.accessToken;
+            this.refreshToken = respuesta.data.refreshToken;
+            localStorage.setItem('authToken', this.token);
+            localStorage.setItem('refreshToken', this.refreshToken);
+            this.api.setAuthToken(this.token);
+            return true;
+        } catch (error) {
+            if (error.status !== 401) throw error;
+            // Pudo perder la carrera contra otra pestaña que consumió el refresh token primero.
+            const nuevo = localStorage.getItem('authToken');
+            if (nuevo && nuevo !== this.token) {
+                this._adoptar(nuevo);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    /** Renueva con tiempo si al token le quedan menos de 15 minutos. */
+    async renovarSiHaceFalta() {
+        const expira = this.token ? this._expiraEn(this.token) : null;
+        if (expira && expira - Date.now() < 15 * 60 * 1000) {
+            await this.renovarSesion();
+        }
     }
 
     /**
@@ -20,6 +107,12 @@ class AuthService {
         this.verifyInterval = setInterval(async () => {
             if (this.isAuthenticated()) {
                 console.log('🔍 Verificando token automáticamente...');
+                try {
+                    await this.renovarSiHaceFalta();
+                } catch (error) {
+                    // Sin red no se pudo renovar: el token sigue vigente, se reintenta en 5 minutos.
+                    console.warn('No se pudo renovar la sesión:', error.message);
+                }
                 const isValid = await this.verifyToken();
                 if (!isValid) {
                     console.warn('⚠️ Token expirado - cerrando sesión automáticamente');
@@ -132,10 +225,12 @@ class AuthService {
 
             if (response.success) {
                 this.token = response.data.accessToken;
+                this.refreshToken = response.data.refreshToken;
                 this.user = response.data.user;
-                
+
                 // Guardar en localStorage
                 localStorage.setItem('authToken', this.token);
+                localStorage.setItem('refreshToken', this.refreshToken);
                 localStorage.setItem('userData', JSON.stringify(this.user));
                 
                 // Configurar token en API service
@@ -173,10 +268,12 @@ class AuthService {
         } finally {
             // Limpiar datos locales
             this.token = null;
+            this.refreshToken = null;
             this.user = null;
             localStorage.removeItem('authToken');
+            localStorage.removeItem('refreshToken');
             localStorage.removeItem('userData');
-            
+
             // Limpiar token del API service
             this.api.setAuthToken(null);
             
@@ -215,6 +312,10 @@ class AuthService {
             }
         } catch (error) {
             console.error('Error verificando token:', error);
+            // Sólo un rechazo del servidor (401) es una sesión perdida. Un timeout, un corte de
+            // red o un 5xx —un deploy en curso, el servidor despertando— no dicen nada del
+            // token: antes cerraban la sesión igual.
+            if (error.status !== 401) return true;
             this._handleInvalidSession(error.message);
             return false;
         }
@@ -232,8 +333,10 @@ class AuthService {
 
         this.stopTokenVerification();
         this.token = null;
+        this.refreshToken = null;
         this.user = null;
         localStorage.removeItem('authToken');
+        localStorage.removeItem('refreshToken');
         localStorage.removeItem('userData');
         this.api.setAuthToken(null);
 

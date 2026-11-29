@@ -53,7 +53,20 @@ class ApiService {
                 // recargaba la página: la persona nunca llegaba a leer el motivo del rechazo
                 // y el formulario se vaciaba. Cae al manejo genérico, que lee el mensaje del
                 // cuerpo ("Credenciales inválidas") y lo lanza como Error.
-                if (response.status === 401 && !endpoint.includes('/api/auth/login')) {
+                // El refresh tiene el mismo caso: su 401 lo interpreta quien llama (AuthService).
+                if (response.status === 401 && !endpoint.includes('/api/auth/login')
+                    && !endpoint.includes('/api/auth/refresh')) {
+                    // Un access token vencido (dura 2 h) no es una sesión perdida: se renueva con el
+                    // refresh token y el pedido se repite una sola vez. Se renueva únicamente ante
+                    // "Token expirado": una sesión cerrada por inactividad, revocada o abierta en
+                    // otro dispositivo también es 401, y renovarla la resucitaría.
+                    if (!options._reintento && window.authService?.renovarSesion) {
+                        const cuerpo = await response.clone().json().catch(() => ({}));
+                        if (cuerpo?.message === 'Token expirado' && await window.authService.renovarSesion()) {
+                            return this.request(endpoint, { ...options, _reintento: true });
+                        }
+                    }
+
                     // Token expirado o inválido - redirigir automáticamente
                     console.warn('🔒 Token expirado - redirigiendo a login');
                     // logout() es el unico que redirige (FE-046): antes lo hacian los dos.
@@ -122,7 +135,9 @@ class ApiService {
                 } catch {
                     // Sin cuerpo JSON (o vacio): se mantiene el mensaje generico.
                 }
-                throw new Error(mensaje);
+                const falla = new Error(mensaje);
+                falla.status = response.status;
+                throw falla;
             }
 
             const data = await response.json();

@@ -225,3 +225,23 @@ test('un timeout de escritura se distingue de un rechazo para poder releer la fi
   assert.match(leer('src', 'services', 'ApiService.js'), /\.timeout\s*=\s*true/);
   assert.match(leer('src', 'components', 'PadronComponent.js'), /if \(!error\.timeout\) throw error;/);
 });
+
+test('la sesión se renueva con el refresh token y un error de red no la cierra', () => {
+  // Produccion, 2026-10-19: el access token dura 2 h, el frontend nunca usaba /refresh y cualquier
+  // 401 hacia logout; ademas verifyToken cerraba la sesion ante un timeout o un 5xx.
+  const auth = leer('src', 'services', 'AuthService.js');
+  const api = leer('src', 'services', 'ApiService.js');
+
+  assert.match(auth, /'\/api\/auth\/refresh'/);
+  assert.match(auth, /localStorage\.setItem\('refreshToken'/);
+  assert.match(auth, /localStorage\.removeItem\('refreshToken'\)/);
+  assert.match(auth, /renovarSiHaceFalta\(\)/, 'el chequeo periodico renueva antes de que venza');
+  assert.match(auth, /addEventListener\('storage'/, 'otra pestaña que renueva no cierra esta');
+  assert.match(auth, /if \(error\.status !== 401\) return true;/, 'verifyToken sólo cierra ante un 401');
+
+  // Renovar sólo ante "Token expirado": inactividad, revocación y otro dispositivo también son 401.
+  assert.match(api, /message === 'Token expirado'[\s\S]*?renovarSesion\(\)/);
+  assert.match(api, /_reintento: true/, 'el pedido se repite una sola vez');
+  assert.match(api, /!endpoint\.includes\('\/api\/auth\/refresh'\)/, 'el 401 del refresh no dispara logout');
+  assert.match(api, /falla\.status = response\.status/);
+});

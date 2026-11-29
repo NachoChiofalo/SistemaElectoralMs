@@ -95,6 +95,7 @@ function construirRutas(padron, db) {
     const resultado = await padron.votantesPaginados(entero(req.query.pagina, 1), {
       busqueda: req.query.busqueda,
       circuito: req.query.circuito,
+      domicilio: req.query.domicilio,
       sexo: req.query.sexo,
       opcionPolitica: req.query.opcionPolitica,
       sinRelevamiento: req.query.sinRelevamiento === 'true',

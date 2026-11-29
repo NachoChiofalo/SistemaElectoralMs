@@ -188,10 +188,44 @@ body {
     min-width: 0;
 }
 
-/* El buscador es el filtro que más se usa, así que se lleva el ancho sobrante;
-   los selects se quedan con el que necesita su contenido. */
-.filtro-item:first-child {
-    flex: 1 1 200px;
+/* El buscador va aparte de los filtros, a todo el ancho: es lo que más se usa y en el
+   móvil el panel de filtros es una pantalla que hay que abrir. */
+.padron-busqueda {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.padron-busqueda-label {
+    font-size: var(--ds-font-xs);
+    font-weight: var(--ds-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: var(--ds-tracking-wide);
+    color: var(--ds-text-muted);
+}
+
+.padron-busqueda input {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-border-default);
+    border-radius: var(--ds-radius-sm);
+    font-size: var(--ds-font-base);
+    font-family: var(--ds-font-family);
+    transition: border-color var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
+}
+
+.padron-busqueda input:focus {
+    outline: none;
+    border-color: var(--ds-primary-500);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+@media (max-width: 768px) {
+    .padron-busqueda input {
+        height: 44px;
+        font-size: 16px; /* menos de 16px y iOS hace zoom al enfocar */
+    }
 }
 
 .filtro-item label {
@@ -2169,8 +2203,13 @@ select.form-input {
    aprovecha el ancho que deja la barra lateral. */
 .app-main { max-width: 1600px; padding: 0 var(--ds-space-6); }
 
-.tabla-padron td.edad,
-.tabla-padron td[data-label="Circuito"] {
+.tabla-padron td.edad {
     font-family: var(--ds-font-mono);
     font-variant-numeric: tabular-nums;
+}
+
+/* Una dirección es texto y puede ser larga: se parte en líneas en vez de ensanchar la tabla. */
+.tabla-padron td.direccion {
+    overflow-wrap: anywhere;
+    min-width: 140px;
 }
