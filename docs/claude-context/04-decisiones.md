@@ -14,6 +14,7 @@ Una línea por decisión; el contexto y las consecuencias están en el ADR.
 | [0008](../adr/0008-migraciones-idempotentes-y-manuales.md) | Migraciones idempotentes y aplicadas a mano | Vigente (P3) |
 | [0009](../adr/0009-auditoria-de-solo-insercion.md) | Auditoría de solo inserción en el motor | Vigente en código (P5) |
 | [0010](../adr/0010-opciones-politicas-en-tabla.md) | Opciones políticas en tabla por instancia | Vigente en código (P5) |
+| [0011](../adr/0011-permisos-desde-la-sesion.md) | Los permisos se leen con el estado de sesión | Vigente en código |
 
 Lo descartado a propósito: microservicios (ADR 0001); framework y librería de UI (ADR 0005);
 cambiar de Supabase (R-06); migrar los nombres de iconos de Font Awesome ([frontend](../tecnico/frontend.md)).

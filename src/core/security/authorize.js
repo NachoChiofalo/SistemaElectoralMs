@@ -45,8 +45,8 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * Exige un permiso concreto. Los permisos viajan en el token, asi que la
- * comprobacion no consulta la base.
+ * Exige un permiso concreto. Los permisos vienen en req.user, cargados con el estado de
+ * sesion: la comprobacion no agrega una consulta.
  */
 function requirePermission(...permisos) {
   const requeridos = permisos.flat();

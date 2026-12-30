@@ -33,13 +33,16 @@ const cache = new Map();
 const actividadPendiente = new Map();
 
 /**
- * Todo el estado de sesion en una sola consulta: usuario + rol + sesion activa +
+ * Todo el estado de sesion en una sola consulta: usuario + rol + permisos + sesion activa +
  * si el jti esta revocado.
  */
 const SQL_ESTADO_SESION = `
   SELECT
     u.id, u.username, u.nombre_completo, u.email, u.activo,
     r.nombre AS rol,
+    ARRAY(SELECT p.codigo FROM rol_permisos rp
+            JOIN permisos p ON p.id = rp.permiso_id
+           WHERE rp.rol_id = u.rol_id) AS permisos,
     s.session_jti,
     s.last_activity,
     EXISTS (SELECT 1 FROM token_blacklist b WHERE b.token_jti = $2) AS revocado
@@ -135,8 +138,9 @@ async function validar(claims) {
     email: fila.email,
     rol: fila.rol,
     activo: fila.activo,
-    // Los permisos viajan en el token: es lo que permite autorizar sin consultar.
-    permisos: claims.permisos || [],
+    // Los del rol actual, no los del token: un cambio de rol rige en el pedido siguiente
+    // (QA-001, ADR 0011). El cambio de rol invalida esta cache.
+    permisos: fila.permisos || [],
     jti: claims.jti,
   };
 

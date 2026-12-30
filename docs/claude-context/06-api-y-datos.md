@@ -35,7 +35,7 @@ Todos exigen token salvo `POST /api/auth/login`, `/logout`, `/refresh` y `GET /h
 | `consultor` | `dashboard.view`, `resultados.view`, `resultados.export` |
 | `encargado_relevamiento` | `dashboard.view`, `padron.view`, `padron.edit`, `padron.relevamiento` |
 
-Los permisos viajan en el token.
+El servidor autoriza con los permisos del rol actual, no con los del token ([ADR 0011](../adr/0011-permisos-desde-la-sesion.md)).
 
 ## Esquema
 

@@ -17,7 +17,7 @@ lo deja como fallo conocido. No se corrige hasta que una persona lo revise.
 
 ## Hallazgos de QA
 
-Corregidos: QA-006 a QA-009 (su test ya no lleva `todo`; la columna "Qué pasa" describe el estado anterior). El resto, sin corregir. QA-001 a QA-011 se reprodujeron contra PostgreSQL local el 2026-12-30 y quedan como
+Corregidos: QA-001 y QA-006 a QA-009 (su test ya no lleva `todo`; la columna "Qué pasa" describe el estado anterior). El resto, sin corregir. QA-001 a QA-011 se reprodujeron contra PostgreSQL local el 2026-12-30 y quedan como
 fallos conocidos (`todo`): QA-001 a QA-005 en `test/qa/` (fase 3 del
 [plan de testing](../gestion/plan-testing.md), por HTTP) y QA-006 a QA-011 en `test/e2e/` (fase 4, en
 Chromium). Pasos de cada uno: el cuerpo del test citado.
@@ -27,7 +27,7 @@ ejecutó nada ni hay test que los reproduzca.
 
 | ID | Estado | Severidad propuesta | Escenario | Qué pasa (esperado → obtenido) | Dónde | Cómo se comprobó |
 |---|---|---|---|---|---|---|
-| QA-001 | nuevo | alta | ACC-29 | Un cambio de rol rige en el pedido siguiente → las rutas por permiso siguen usando los permisos del token anterior | `core/security/sessions.js`, `auth/users.service.js` | Test `test/qa/sesion-y-usuarios.test.js:133-143`: tras pasar de encargado a consultor, el mismo token recibe 200 en `GET /api/padron/votantes`. El cambio de estado y la salida del rol administrador sí rigen (`:110-131`) |
+| QA-001 | corregido (2026-12-30, sin revisar) | alta | ACC-29 | Un cambio de rol rige en el pedido siguiente → las rutas por permiso siguen usando los permisos del token anterior | `core/security/sessions.js`, `auth/users.service.js` | Test `test/qa/sesion-y-usuarios.test.js:133-143`: tras pasar de encargado a consultor, el mismo token recibe 200 en `GET /api/padron/votantes`. El cambio de estado y la salida del rol administrador sí rigen (`:110-131`) |
 | QA-002 | nuevo | media | PAD-47 | El estado del padrón responde → falla porque falta pasar las opciones | `padron/service.js` (`estado`) | Test `test/qa/relevamientos.test.js:232-243`: `GET /api/padron/estado` responde 500 (`TypeError` en `porOpcion`). `/health` usa el mismo método; el test corta antes de pedirlo |
 | QA-003 | nuevo | baja | ACC-16 | El error de login no revela si la cuenta existe → una cuenta inactiva recibe otro mensaje | `auth/service.js` | Test `test/qa/sesion-y-usuarios.test.js:165-176`: con clave mala, la cuenta inactiva recibe 403 "Usuario inactivo" y una inexistente 401 "Credenciales invalidas" |
 | QA-004 | nuevo | media | ACC-28 | Nadie se desactiva a sí mismo → la edición de usuario no tiene la protección de la ruta de estado | `auth/routes.js` | Test `test/qa/sesion-y-usuarios.test.js:154-163`: `PUT /api/users/<propio>` con `activo:false` responde 200 y la cuenta queda desactivada. La ruta de estado sí lo rechaza (`:145-152`) |

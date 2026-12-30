@@ -146,7 +146,7 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
   });
 
   await t.test('ACC-29 / QA-001: un cambio de rol quita los permisos del rol anterior en el pedido siguiente',
-    { todo: 'QA-001' }, async () => {
+    async () => {
       const { id, token } = await nuevaSesion('ex-encargado');
       assert.equal((await pedir('GET', '/api/padron/votantes', { token })).status, 200);
 
