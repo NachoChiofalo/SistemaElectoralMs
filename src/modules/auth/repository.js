@@ -106,7 +106,7 @@ class AuthRepository {
    * la sesion activa. Aprovecha para purgar la blacklist vencida.
    */
   async cerrarSesion({ jti, expira, userId }) {
-    await this.db.transaccion(async (cliente) => {
+    return this.db.transaccion(async (cliente) => {
       if (jti) {
         await cliente.query(
           `INSERT INTO token_blacklist (token_jti, expires_at) VALUES ($1, $2)
@@ -114,10 +114,19 @@ class AuthRepository {
           [jti, expira],
         );
       }
-      if (userId) {
-        await cliente.query('DELETE FROM refresh_tokens WHERE user_id = $1', [userId]);
-        await cliente.query('DELETE FROM active_sessions WHERE user_id = $1', [userId]);
-      }
+      if (!userId) return false;
+
+      // Con otra sesión activa, quien sale es la reemplazada: cerrar por usuario se
+      // llevaba puesta a la nueva (R-04, QA-009).
+      const otra = await cliente.query(
+        'SELECT 1 FROM active_sessions WHERE user_id = $1 AND session_jti IS DISTINCT FROM $2 FOR UPDATE',
+        [userId, jti],
+      );
+      if (otra.rows.length > 0) return false;
+
+      await cliente.query('DELETE FROM refresh_tokens WHERE user_id = $1', [userId]);
+      await cliente.query('DELETE FROM active_sessions WHERE user_id = $1', [userId]);
+      return true;
     });
   }
 

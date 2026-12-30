@@ -183,14 +183,15 @@ class AuthService {
       const claims = jwtHelper.verificarIgnorandoExpiracion(token);
       if (!claims) return;
 
-      await this.repo.cerrarSesion({
+      const cerrada = await this.repo.cerrarSesion({
         jti: claims.jti,
         expira: claims.exp ? new Date(claims.exp * 1000) : new Date(Date.now() + 86_400_000),
         userId: claims.id,
       });
 
       sesiones.invalidar(claims.jti);
-      if (claims.id) sesiones.invalidarUsuario(claims.id);
+      // Sólo si se cerró la sesión del usuario: un token reemplazado no toca la vigente.
+      if (claims.id && cerrada !== false) sesiones.invalidarUsuario(claims.id);
 
       if (claims.id) {
         await this.auditoria.registrar({

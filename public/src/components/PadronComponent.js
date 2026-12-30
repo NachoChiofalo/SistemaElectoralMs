@@ -904,6 +904,17 @@ class PadronComponent {
         const quien = actual?.actualizadoPor ? escaparHtml(actual.actualizadoPor) : 'Otra persona';
         const campos = ['telefono', 'observacion'].filter(campo => mio[campo] !== suyo[campo]);
 
+        // Lo del servidor pasa a ser la base de comparación: así "Guardar lo mío igual"
+        // manda sólo lo que la persona escribió (R-11). Un campo que no había tocado se
+        // actualiza a la vista; uno que sí, queda como lo escribió.
+        const inicial = JSON.parse(this._panelInicial);
+        for (const campo of ['telefono', 'observacion']) {
+            const entrada = panel.querySelector(`#panel-${campo}`);
+            if (entrada.value === inicial[campo]) entrada.value = suyo[campo];
+            inicial[campo] = suyo[campo];
+        }
+        this._panelInicial = JSON.stringify(inicial);
+
         const aviso = document.createElement('div');
         aviso.className = 'panel-conflicto';
         aviso.innerHTML = `
@@ -1140,11 +1151,23 @@ class PadronComponent {
             // sólo toca lo que le mandan—, pero dos escrituras simultáneas contra una
             // fila es exactamente la forma del bug que este cambio saca, y basta con que
             // alguien agregue una columna compartida para que vuelva. Cuesta un viaje.
-            const telefono = panel.querySelector('#panel-telefono').value;
-            const observacion = panel.querySelector('#panel-observacion').value;
+            // Sólo viaja lo que la persona cambió (R-11): mandar siempre los dos campos
+            // reponía el valor viejo sobre lo que otra persona hubiera cargado (QA-006).
+            const inicial = JSON.parse(this._panelInicial);
+            const campos = {};
+            for (const nombre of ['telefono', 'observacion']) {
+                const valor = panel.querySelector(`#panel-${nombre}`).value;
+                if (valor !== inicial[nombre]) campos[nombre] = valor;
+            }
+
             // En la cola del DNI: si hay un clic de la tabla en vuelo sobre esta ficha,
             // esto espera y sale con la versión que ése devuelva.
-            const respuesta = await this.escribirRelevamiento(dni, { telefono, observacion });
+            const respuesta = Object.keys(campos).length
+                ? await this.escribirRelevamiento(dni, campos)
+                : null;
+
+            // La sesión terminó y ya se está yendo al login: no se guardó nada.
+            if (respuesta?.sesionExpirada) return;
 
             // Otra persona escribió entre que se abrió la ficha y este Guardar. El panel
             // NO se cierra: lo que esta persona escribió sigue en pantalla y decide ella.
@@ -1157,10 +1180,11 @@ class PadronComponent {
                 this.fichas.recordar(dni, respuesta.relevamiento.version);
             }
 
-            await window.apiService.request('/api/padron/detalle-votante', {
+            const detalle = await window.apiService.request('/api/padron/detalle-votante', {
                 method: 'POST',
                 body: JSON.stringify({ dni, condiciones }),
             });
+            if (detalle?.sesionExpirada) return;
 
             this.mostrarNotificacion('Ficha guardada', 'success');
             // La tabla se vuelve a dibujar: el foco no puede volver antes de eso, o se
@@ -1350,6 +1374,7 @@ class PadronComponent {
                 .find(v => String(v.votante.dni) === String(dni));
 
             const respuesta = await this.escribirRelevamiento(dni, { opcionPolitica });
+            if (respuesta?.sesionExpirada) return;
 
             if (respuesta?.conflicto) {
                 const actual = respuesta.actual;

@@ -137,9 +137,7 @@ describe('padron en el navegador', { timeout: 180_000 }, () => {
     assert.deepEqual(await ficha(dni), antes);
   });
 
-  it('R-11: editar solo la observacion manda solo la observacion', {
-    todo: 'QA-006: el panel manda siempre telefono y observacion',
-  }, async () => {
+  it('R-11: editar solo la observacion manda solo la observacion', async () => {
     const dni = '90000015';
     const nav = await abrir(await nuevoUsuario('encargado_relevamiento'), null);
     const cuerpos = [];
@@ -152,9 +150,7 @@ describe('padron en el navegador', { timeout: 180_000 }, () => {
     assert.deepEqual(Object.keys(cuerpos[0]).sort(), ['observacion', 'version']);
   });
 
-  it('R-11 en el conflicto: "Guardar lo mío igual" no reescribe el telefono que cargo la otra persona', {
-    todo: 'QA-006: pisa el telefono ajeno con el valor viejo del panel',
-  }, async () => {
+  it('R-11 en el conflicto: "Guardar lo mío igual" no reescribe el telefono que cargo la otra persona', async () => {
     const dni = '90000018';
     const { navA } = await conflicto(dni, {
       loDeB: { telefono: '3442-999999' },

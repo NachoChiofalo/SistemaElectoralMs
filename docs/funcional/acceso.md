@@ -7,6 +7,7 @@
 - Se cierra por inactividad (30 minutos por defecto, configurable).
 - El token se renueva con un refresh token de un solo uso.
 - Cerrar sesión funciona aunque el token haya vencido.
+- Cerrar sesión desde una sesión ya reemplazada por otro login no cierra la nueva (R-04).
 - Intentos fallidos de login limitados por IP y usuario (10 por ventana de 15 minutos, por defecto).
 
 ## Usuarios ✅

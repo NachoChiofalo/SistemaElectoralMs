@@ -177,9 +177,7 @@ describe('fallas de red', { timeout: 180_000 }, () => {
     await reintentarYComprobar(nav, dni);
   });
 
-  it('PAD-26 500 al guardar las condiciones: avisa y no dice "Ficha guardada"', {
-    todo: 'QA-007: un 500 de POST detalle-votante se trata como exito y las condiciones se pierden',
-  }, async () => {
+  it('PAD-26 500 al guardar las condiciones: avisa y no dice "Ficha guardada"', async () => {
     const dni = '90000029';
     const nav = await conFicha(dni);
     await nav.pagina.route(DETALLE, solo('POST', (r) => r.fulfill({ status: 500, json: { success: false, message: 'Error interno' } })));
@@ -190,9 +188,7 @@ describe('fallas de red', { timeout: 180_000 }, () => {
     await loEscritoSigue(nav.pagina);
   });
 
-  it('S026: una escritura rechazada con 429 no se informa como guardada (ficha)', {
-    todo: 'QA-008: el 429 de una escritura se trata como exito',
-  }, async () => {
+  it('S026: una escritura rechazada con 429 no se informa como guardada (ficha)', async () => {
     const dni = '90000031';
     const nav = await conFicha(dni);
     const antes = await ficha(dni);
@@ -205,9 +201,7 @@ describe('fallas de red', { timeout: 180_000 }, () => {
     await loEscritoSigue(nav.pagina);
   });
 
-  it('S026: una escritura rechazada con 429 no se informa como guardada (tabla)', {
-    todo: 'QA-008: el 429 de una escritura se trata como exito',
-  }, async () => {
+  it('S026: una escritura rechazada con 429 no se informa como guardada (tabla)', async () => {
     const dni = '90000032';
     const nav = await abrir(await nuevoUsuario('encargado_relevamiento'));
     await filtrarPorDni(nav.pagina, dni);

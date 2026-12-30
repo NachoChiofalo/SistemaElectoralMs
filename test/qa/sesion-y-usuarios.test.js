@@ -1,6 +1,6 @@
 /**
  * Sesion y usuarios contra PostgreSQL real, por HTTP: ACC-11, ACC-19, ACC-21, ACC-22,
- * ACC-28, ACC-29 y los hallazgos QA-001, QA-003 y QA-004.
+ * ACC-28, ACC-29 y los hallazgos QA-001, QA-003, QA-004 y QA-009.
  *
  * Reglas: R-04, docs/funcional/acceso.md y la tabla de permisos de 06-api-y-datos.
  */
@@ -66,6 +66,21 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
 
     assert.equal((await yo(primero)).status, 401, 'el token anterior ya no sirve');
     assert.equal((await yo(segundo)).status, 200);
+  });
+
+  await t.test('QA-009: el logout de la sesion reemplazada no cierra la nueva (R-04)', async () => {
+    const { id, token: primero } = await nuevaSesion('reemplazada');
+    const segundo = await entrar('reemplazada');
+
+    assert.equal((await pedir('POST', '/api/auth/logout', { token: primero })).status, 200);
+
+    assert.equal((await yo(segundo)).status, 200, 'la sesion nueva sigue abierta');
+    assert.equal(await sesionesDe(id), 1);
+    const refresh = await db.unaFila('SELECT COUNT(*)::int AS n FROM refresh_tokens WHERE user_id = $1', [id]);
+    assert.ok(refresh.n >= 1, 'conserva el refresh token de la sesion nueva');
+
+    assert.equal((await pedir('POST', '/api/auth/logout', { token: segundo })).status, 200);
+    assert.equal(await sesionesDe(id), 0, 'el logout propio si la cierra');
   });
 
   await t.test('ACC-21: 29 minutos sin actividad no cierran la sesion; 31 si', async () => {

@@ -91,9 +91,7 @@ describe('sesion en el navegador', { timeout: 180_000 }, () => {
     ['al guardar', (nav) => guardarFicha(nav.pagina)],
     ['al recargar', (nav) => { nav.pagina.on('dialog', (d) => d.accept()); return nav.pagina.reload(); }],
   ]) {
-    it(`E2E-03 / R-04: cuando la primera sesion se entera (${como}), la segunda sigue abierta`, {
-      todo: 'QA-009: el logout automatico de la sesion reemplazada cierra la sesion nueva',
-    }, async () => {
+    it(`E2E-03 / R-04: cuando la primera sesion se entera (${como}), la segunda sigue abierta`, async () => {
       const enc = await nuevoUsuario('encargado_relevamiento');
       const primera = await panelConTexto(enc, '90000019');
       const segunda = await login(enc);

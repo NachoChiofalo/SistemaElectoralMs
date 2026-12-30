@@ -80,14 +80,18 @@ class ApiService {
                     return { success: false, sesionExpirada: true, message: 'Sesión expirada' };
                 }
 
+                // Degradar en silencio vale sólo para LEER. En una escritura, devolver un objeto
+                // en vez de lanzar hacía que la pantalla dijera "guardado" (QA-007, QA-008).
+                const esLectura = finalOptions.method === 'GET';
+
                 // 404 esperado para detalle-votante cuando no existe aún
-                if (response.status === 404 && endpoint.includes('/api/padron/detalle-votante')) {
+                if (esLectura && response.status === 404 && endpoint.includes('/api/padron/detalle-votante')) {
                     console.warn('ℹ️ Detalle de votante no encontrado, se continúa sin detalle');
                     return { success: false, data: null, notFound: true };
                 }
 
                 // 500 puede ocurrir en consultas opcionales de detalle; degradar sin romper UI
-                if (response.status === 500 && endpoint.includes('/api/padron/detalle-votante')) {
+                if (esLectura && response.status === 500 && endpoint.includes('/api/padron/detalle-votante')) {
                     console.warn('ℹ️ Detalle de votante no disponible temporalmente, se continúa sin detalle');
                     return { success: false, data: null, degraded: true };
                 }
@@ -110,8 +114,9 @@ class ApiService {
                     };
                 }
 
-                // Manejo suave de rate limiting para no romper la UI
-                if (response.status === 429) {
+                // Manejo suave de rate limiting para no romper la UI. El login es la excepción
+                // entre las escrituras: su pantalla interpreta `rateLimited` para la espera.
+                if (response.status === 429 && (esLectura || endpoint.includes('/api/auth/login'))) {
                     console.warn('⚠️ Límite de solicitudes alcanzado en gateway');
                     const retryAfterHeader = response.headers.get('Retry-After');
                     const retryAfter = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : null;
