@@ -14,7 +14,7 @@
     "migrate:adopt": "node scripts/migrate.js adopt",
     "snapshot": "node scripts/api-snapshot.js",
     "build:assets": "node scripts/build-assets.js",
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "node scripts/correr-tests.js",
     "seed:usuarios": "node scripts/seed-usuarios.js",
     "medir:geocodificacion": "node scripts/medir-geocodificacion.js",
     "territorio:cargar": "node scripts/territorio-cargar.js"

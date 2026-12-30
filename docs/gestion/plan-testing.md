@@ -15,7 +15,7 @@ Medido el 2026-12-30 (Fase 0 de la reorganización), contra una base local desca
 
 - `npm test` en Node 22: 381 pasan con `DATABASE_URL_TEST` después de `build:assets`. Sin
   regenerar assets falla 1 (H3); sin base se saltea el bloque de PostgreSQL real. En Node 20 no
-  encuentra los tests (QA-005). Ambas cosas van en la historia 040.
+  encontraba los tests (QA-005, corregido con `scripts/correr-tests.js`). El resto va en la historia 040.
 - Cobertura con base: 86 % de líneas, 89 % de ramas. Débiles: `fiscales` (repositorio 34 %, rutas
   62 %), `comicio` (repositorio 50 %, rutas 62 %), `sessions.js` 46 %, `auth` (rutas 56 %),
   auditoría (repositorio 29 %). Los componentes de `public/` no se miden.

@@ -26,7 +26,7 @@ no se reusa.
 | 004 | `build:assets` y tests en CI | El CI falla si el build deja cambios en `public/` o un test falla | 3 | — | ✅ | `6f327d7`. El CI solo corre en `main`/`master` (040) |
 | 011 | Deuda conocida al día | Sin entradas falsas en la guía | 1 | — | ✅ | backlog 2026-10-07 |
 | 042 | Resolver las marcas de conflicto de `.gitignore` | `.gitignore` sin `<<<<<<<`, `=======` ni `>>>>>>>`; las reglas que se querían siguen ignorando | 1 | — |  | H5 |
-| 040 | CI en verde y sobre la rama de trabajo | En un checkout limpio, `npm test` pasa sin regenerar assets y corre también en Node 20; fines de línea fijados en `.gitattributes`; el CI corre en `dev` y `main` | 3 | — |  | H3, P7, QA-005 |
+| 040 | CI en verde y sobre la rama de trabajo | En un checkout limpio, `npm test` pasa sin regenerar assets y corre también en Node 20; fines de línea fijados en `.gitattributes`; el CI corre en `dev` y `main` | 3 | — | 🟡 | H3, P7. QA-005 corregido y assets regenerados; faltan `.gitattributes` y CI en `dev` |
 | 039 | Desplegar desde `main` y trabajar en `dev` | Render despliega `main`; existe `dev`; el CI corre en ambas; documentado en despliegue; `refactor/monolito-modular` ya no despliega | 5 | 040, 041, 043 |  | P2 |
 | 044 | Lint y formato | `npm run lint` y la comprobación de formato pasan y corren en CI; el reformateo va en un PR aparte | 5 | 040 |  | propuesta de Fase 0 |
 | 043 | Saber qué hay en producción | Anotado el commit desplegado, la salida de `migrate:status` y las variables (sin valores secretos); resuelto si el arranque migra solo | 2 | — |  | P3, P5 |
@@ -107,7 +107,7 @@ no se reusa.
 | 003 | Tests de integración contra PostgreSQL real | Comicio y fiscales cubiertos por HTTP contra base real, en CI | 5 | — | 🟡 | `migraciones.test.js` cubre el resto |
 | 046 | E2E en el CI | Los recorridos del [plan de testing](plan-testing.md) y `verificar-*` corren en cada PR contra una base descartable | 8 | 040 |  | Plan de testing |
 | 047 | Prueba de carga de resultados | Tiempos de `resultados/*` medidos con un padrón sintético y un objetivo acordado | 3 | — |  | ⏳ falta el objetivo |
-| 048 | Corregir los hallazgos de QA de severidad alta | QA-001, QA-005, QA-006, QA-007, QA-008, QA-009, QA-012, QA-013, QA-014, QA-015: revisados, corregidos o descartados por escrito; su test pasa sin `todo` | 13 | 043 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-001 y 006 a 009 corregidos, sin desplegar; faltan 005 y 012 a 015 |
+| 048 | Corregir los hallazgos de QA de severidad alta | QA-001, QA-005, QA-006, QA-007, QA-008, QA-009, QA-012, QA-013, QA-014, QA-015: revisados, corregidos o descartados por escrito; su test pasa sin `todo` | 13 | 043 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-001, 005 a 009 y 015 corregidos, sin desplegar; faltan 012 a 014 |
 | 049 | Corregir los hallazgos de QA restantes | Cada QA medio o bajo queda corregido o descartado con motivo | 8 | 048 |  | [Hallazgos](../qa/hallazgos.md) |
 | 031 | Entender los reinicios en Render | Causa identificada con los eventos de Render y documentada | 1 | 043 |  |  |
 | 010 | Sesiones en Redis | Invalidación exacta con dos instancias | 8 | — |  | Solo si se corren dos instancias |
