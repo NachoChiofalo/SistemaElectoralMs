@@ -1,6 +1,6 @@
 # Cierre de la reorganización (2026-12-30)
 
-Todo está en la rama `claude/fase0-analisis`, sin commit ni push. No se modificó código de producción.
+El trabajo está en la rama `claude/relaxed-darwin-ft4vfz`. No se modificó código de producción.
 
 ## Mapa de migración
 
