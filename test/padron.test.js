@@ -848,3 +848,25 @@ test('el listado trae la version de toda ficha relevada, tenga o no opcion polit
   const sinFicha = formatearFila({ ...base, relevamiento_dni: null }, true);
   assert.equal(sinFicha.relevamiento, null);
 });
+
+// --------------------------------------------------------- filtro por inicial
+
+test('la inicial del apellido filtra por una sola letra e ignora cualquier otra cosa', async () => {
+  const { PadronRepository } = require('../src/modules/padron/repository');
+  const consultar = async (inicialApellido) => {
+    let consulta;
+    const db = { filas: async (sql, params) => { consulta = { sql, params }; return []; } };
+    await new PadronRepository(db).votantesPaginados(1, 50, { inicialApellido });
+    return consulta;
+  };
+
+  const conLetra = await consultar('ñ');
+  assert.match(conLetra.sql, /LEFT\(LTRIM\(v\.apellido\), 1\)/);
+  assert.deepEqual(conLetra.params, ['Ñ', 50, 0]);
+
+  for (const invalido of [undefined, '', 'GA', '%', '1', ['A', 'B']]) {
+    const sinFiltro = await consultar(invalido);
+    assert.doesNotMatch(sinFiltro.sql, /v\.apellido\), 1\)/);
+    assert.deepEqual(sinFiltro.params, [50, 0]);
+  }
+});

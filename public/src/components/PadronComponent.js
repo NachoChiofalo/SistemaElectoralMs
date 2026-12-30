@@ -155,6 +155,15 @@ class PadronComponent {
                 </div>
                 <div class="filtros-row">
                     <div class="filtro-item">
+                        <label for="filtro-inicial">Inicial del apellido</label>
+                        <select id="filtro-inicial">
+                            <option value="">Todas</option>
+                            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
+                            <option>J</option><option>K</option><option>L</option><option>M</option><option>N</option><option>Ñ</option><option>O</option><option>P</option><option>Q</option>
+                            <option>R</option><option>S</option><option>T</option><option>U</option><option>V</option><option>W</option><option>X</option><option>Y</option><option>Z</option>
+                        </select>
+                    </div>
+                    <div class="filtro-item">
                         <label for="filtro-direccion">Dirección</label>
                         <input type="search" id="filtro-direccion" placeholder="Calle o número…" autocomplete="off" spellcheck="false" enterkeyhint="search">
                     </div>
@@ -419,6 +428,7 @@ class PadronComponent {
         if (window.innerWidth <= 768) {
             on('filtro-busqueda',        'input',  this.debounce(() => this.aplicarFiltros(), 500));
             on('filtro-direccion',       'input',  this.debounce(() => this.aplicarFiltros(), 500));
+            on('filtro-inicial',         'change', () => this.aplicarFiltros());
             on('filtro-sexo',            'change', () => this.aplicarFiltros());
             on('filtro-opcion-politica', 'change', () => this.aplicarFiltros());
             on('filtro-sin-relevamiento','change', () => this.aplicarFiltros());
@@ -1452,6 +1462,7 @@ class PadronComponent {
     aplicarFiltros() {
         this.estado.filtros = {
             busqueda: document.getElementById('filtro-busqueda').value,
+            inicialApellido: document.getElementById('filtro-inicial').value,
             domicilio: document.getElementById('filtro-direccion').value,
             sexo: document.getElementById('filtro-sexo').value,
             opcionPolitica: document.getElementById('filtro-opcion-politica').value,
@@ -1467,6 +1478,7 @@ class PadronComponent {
      */
     limpiarFiltros() {
         document.getElementById('filtro-busqueda').value = '';
+        document.getElementById('filtro-inicial').value = '';
         document.getElementById('filtro-direccion').value = '';
         document.getElementById('filtro-sexo').value = '';
         document.getElementById('filtro-opcion-politica').value = '';

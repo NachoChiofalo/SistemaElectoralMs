@@ -110,6 +110,16 @@ class PadronRepository {
       params.push(`%${palabra}%`);
       condiciones.push(`LOWER(v.domicilio) LIKE $${params.length}`);
     }
+    // Inicial del apellido: sin distinguir mayúsculas ni tildes ("Álvarez" está en la A), y la Ñ
+    // es su propia letra. Con translate() y no con LOWER()/unaccent: no depende del locale de la
+    // base ni de una extensión. Cualquier cosa que no sea una sola letra se ignora.
+    const inicial = String(filtros.inicialApellido || '').toUpperCase();
+    if (/^[A-ZÑ]$/.test(inicial)) {
+      params.push(inicial);
+      condiciones.push(
+        `translate(LEFT(LTRIM(v.apellido), 1), 'abcdefghijklmnopqrstuvwxyzñáéíóúüÁÉÍÓÚÜ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑAEIOUUAEIOUU') = $${params.length}`,
+      );
+    }
     if (filtros.circuito) {
       params.push(filtros.circuito);
       condiciones.push(`v.circuito = $${params.length}`);
