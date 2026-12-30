@@ -1,11 +1,10 @@
 # 012 — Multiusuario sin pisarse
 
-> Estado: en curso — fases 0, 1 y 2 hechas en código; falta aplicar las migraciones
-> contra la base y la fase 3 (alta de usuarios).
+> Estado: en curso — desplegada según el plan; faltan los pasos 3.5, 3.6 y el snapshot
 > Tamaño estimado: L (se ejecuta en cuatro fases; la primera es S)
 
 > Cómo quedó implementado, en un solo lugar y para quien llegue después:
-> [docs/MULTIUSUARIO.md](../../docs/MULTIUSUARIO.md). Esta spec es el **qué** y el
+> [docs/funcional/multiusuario.md](../../docs/funcional/multiusuario.md). Esta spec es el **qué** y el
 > **porqué**; ese documento es el mecanismo terminado.
 
 ## Problema

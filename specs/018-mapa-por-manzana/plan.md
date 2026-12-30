@@ -78,7 +78,7 @@ sistema, como `seed:usuarios`:
 3. Reemplaza las capas en una transacción (ids de origen estables) y llama a `reubicar()`.
 
 Es la **única** llamada externa del módulo y no corre en el servidor web. Los pasos de esta carga que son
-ciclo de vida (refresco, alta de localidad, licencia) se formalizan en [023](../../docs/BACKLOG.md).
+ciclo de vida (refresco, alta de localidad, licencia) se formalizan en [023](../../docs/gestion/plan-implementacion.md).
 
 ### 4. API (todas `requirePermission('territorio.view')`)
 
@@ -192,7 +192,7 @@ La API usa `barrio` (no `sector`) como tipo de zona: `GET /zonas/barrio/:id`.
 
 ## Etapa 2 (para no olvidar el orden)
 
-[024](../../docs/BACKLOG.md): manzanas visitadas, acceso del encargado y del consultor (**requiere resolver antes
+[024](../../docs/gestion/plan-implementacion.md): manzanas visitadas, acceso del encargado y del consultor (**requiere resolver antes
 la resta que revela una zona oculta**), asignación manual de manzana y alias de calles confirmados por el
-administrador. [022](../../docs/BACKLOG.md), [023](../../docs/BACKLOG.md) y [025](../../docs/BACKLOG.md) son
+administrador. [022](../../docs/gestion/plan-implementacion.md), [023](../../docs/gestion/plan-implementacion.md) y [025](../../docs/gestion/plan-implementacion.md) son
 independientes y pueden hacerse en cualquier momento.

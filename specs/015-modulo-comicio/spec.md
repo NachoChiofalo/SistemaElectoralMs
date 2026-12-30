@@ -1,6 +1,6 @@
 # 015 — Módulo de comicio: mesas, votos y sectorización del padrón
 
-> Estado: aprobada
+> Estado: implementada (avance en el [plan](../../docs/gestion/plan-implementacion.md))
 > Tamaño estimado: L
 
 ## Problema

@@ -1,6 +1,6 @@
 # 016 — Gestión de fiscales por mesa con calendario
 
-> Estado: aprobada
+> Estado: implementada (avance en el [plan](../../docs/gestion/plan-implementacion.md))
 > Tamaño estimado: L
 
 ## Problema

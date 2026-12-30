@@ -3,7 +3,7 @@
 Ningún cambio que no sea trivial arranca en el editor. Arranca en una spec.
 
 No es burocracia. Es la respuesta a un problema concreto de este repo: **casi toda la
-deuda que está anotada en [CLAUDE.md](../CLAUDE.md) entró porque alguien resolvió el
+deuda que estaba anotada en el [CLAUDE.md original](../archivo/CLAUDE-original.md) entró porque alguien resolvió el
 "cómo" sin haber escrito el "qué"**. La tabla del padrón llegó a once columnas y ~350
 controles de formulario sin que nadie hubiera decidido nunca que la tabla servía para
 cargar datos. El `unsafe-inline` de la CSP está ahí porque la CSP se puso después de que
@@ -39,7 +39,7 @@ Tiene que poder leerla alguien que no vaya a escribir el código y decir si est�
 | Alcance | Qué entra. |
 | **Fuera de alcance** | Qué explícitamente no entra, aunque sea tentador. |
 | Criterios de aceptación | Lista verificable. Cada línea, un test o un paso manual. |
-| Restricciones | Qué regla de `CLAUDE.md` aplica y aprieta acá. |
+| Restricciones | Qué [regla](../claude-context/02-reglas.md) aplica y aprieta acá. |
 | Riesgos | Qué se puede romper sin que se note. |
 
 **Los criterios de aceptación son el contrato.** Si uno no se puede verificar, no es un
@@ -61,12 +61,15 @@ paso mal cortado.
 
 ## El ciclo
 
-1. **Elegir** un ítem del [backlog](BACKLOG.md).
+Es el detalle de spec del [flujo de una historia](../../CLAUDE.md#flujo-de-una-historia), que manda
+sobre ramas, PR y documentación.
+
+1. **Elegir** una historia del [plan](plan-implementacion.md).
 2. **Escribir `spec.md`** y aprobarla antes de seguir. Acá se discute el alcance.
 3. **Escribir `plan.md`.** Acá se discute la técnica.
 4. **Implementar** siguiendo `tareas.md`, verificando cada paso.
 5. **Cerrar**: los criterios de aceptación se verifican uno por uno, y lo que aprendimos
-   en el camino vuelve a `CLAUDE.md` o a `docs/`.
+   en el camino vuelve a `docs/` o al `CLAUDE.md` de la carpeta.
 
 El paso 5 no es opcional. `CLAUDE.md` está útil hoy porque cada trabajo cerrado dejó ahí
 lo que no se deduce del código.
@@ -86,7 +89,8 @@ spec.** Si los podés decir en una frase, escribí el commit y listo.
 
 ## La constitución
 
-No se reescribe acá. Son las **"Reglas que no se rompen"** de [CLAUDE.md](../CLAUDE.md):
+No se reescribe acá. Son las [reglas](../claude-context/02-reglas.md) y las convenciones de
+[backend](../../src/CLAUDE.md) y [frontend](../../.claude/rules/frontend.md):
 un solo pool, `process.env` sólo en `config.js`, los errores se lanzan, migraciones
 idempotentes, toda ruta con token, ningún color fuera del design system, y no tocar el
 frontend para cambiar el backend.

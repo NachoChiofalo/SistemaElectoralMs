@@ -1,7 +1,7 @@
 # Backlog
 
 Lo que falta hacer, ordenado por cuánto duele no hacerlo. Cada ítem de acá se convierte
-en una carpeta bajo `specs/` cuando se toma — ver [SDD.md](SDD.md).
+en una carpeta bajo `specs/` cuando se toma — ver [el flujo de trabajo](gestion/flujo-de-trabajo.md).
 
 El backlog **no se ordena por esfuerzo**. Se ordena por consecuencia.
 

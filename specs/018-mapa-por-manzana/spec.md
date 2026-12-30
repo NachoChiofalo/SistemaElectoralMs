@@ -30,7 +30,7 @@ La factibilidad **ya está medida** (2026-10-08, ver el ítem 018 de `BACKLOG.md
   séptimo se explica por una inconsistencia de Google.
 - Los polígonos pesan poco: manzanas de Alcira 29 KB (4 KB comprimidos).
 
-Además desbloquea [020](../../docs/BACKLOG.md) (pronósticos por mesa), que no puede existir sin una
+Además desbloquea [020](../../docs/gestion/plan-implementacion.md) (pronósticos por mesa), que no puede existir sin una
 sectorización real del padrón.
 
 ## Decisiones tomadas
@@ -45,8 +45,8 @@ Todas del 2026-10-08, de la persona dueña del producto.
 | 4 | Privacidad | **Umbral de 10 relevados**: por debajo no se muestra el desglose. Todo el módulo es **solo para el administrador** por ahora. |
 | 5 | Qué muestra el mapa | Color por **avance** y por **opción líder**. Al tocar una zona: estadísticas completas. Filtros como en Resultados. |
 | 6 | Manzanas visitadas | Se marca la **manzana entera**, con quién y cuándo. **Etapa 2.** |
-| 7 | Ciclo de vida de los datos | Cómo se refrescan las capas, el alta de una localidad nueva y la licencia: **se deja para más adelante** (ver [023](../../docs/BACKLOG.md)). |
-| 8 | Barrios | Se arranca con los **radios censales** del INDEC como "barrio", y hay una **tarea aparte** para corroborar que sirvan (ver [022](../../docs/BACKLOG.md)). **La lista de votantes por manzana entra en la etapa 1.** El acceso del encargado y del consultor es etapa 2. |
+| 7 | Ciclo de vida de los datos | Cómo se refrescan las capas, el alta de una localidad nueva y la licencia: **se deja para más adelante** (ver [023](../../docs/gestion/plan-implementacion.md)). |
+| 8 | Barrios | Se arranca con los **radios censales** del INDEC como "barrio", y hay una **tarea aparte** para corroborar que sirvan (ver [022](../../docs/gestion/plan-implementacion.md)). **La lista de votantes por manzana entra en la etapa 1.** El acceso del encargado y del consultor es etapa 2. |
 | 9 | Lista por manzana | Muestra nombre, domicilio y si fue relevado, **sin la opción política** de cada persona (la opción se ve en la ficha). Confirmado. |
 | 10 | Rótulo del nivel superior | **"Radio censal"** mientras no se cierre 022; es una configuración de la instancia. Confirmado. |
 | 11 | Votante cargado a mano | Queda **"sin calcular"** hasta el próximo recálculo (al importar o con el botón). Confirmado. |
@@ -69,13 +69,13 @@ Todas del 2026-10-08, de la persona dueña del producto.
 
 ## Fuera de alcance (etapa 1)
 
-- Manzanas visitadas, con quién y cuándo (**etapa 2**, [024](../../docs/BACKLOG.md)).
+- Manzanas visitadas, con quién y cuándo (**etapa 2**, [024](../../docs/gestion/plan-implementacion.md)).
 - Acceso del **encargado de relevamiento** y del **consultor** (**etapa 2**; qué ven es una decisión abierta).
 - Asignación manual de una manzana a un votante y tabla de **alias de calles** (**etapa 2**).
 - Barrios **definidos por el usuario** (por CSV o dibujados). El modelo los admite; no hay pantalla.
 - Mapa de calles de fondo.
-- Refresco de las capas, alta de localidad nueva por runbook y licencia de los datos ([023](../../docs/BACKLOG.md)).
-- Pronósticos por mesa ([020](../../docs/BACKLOG.md)).
+- Refresco de las capas, alta de localidad nueva por runbook y licencia de los datos ([023](../../docs/gestion/plan-implementacion.md)).
+- Pronósticos por mesa ([020](../../docs/gestion/plan-implementacion.md)).
 - Cualquier uso fuera del administrador.
 
 ## Criterios de aceptación
@@ -155,13 +155,13 @@ Todas del 2026-10-08, de la persona dueña del producto.
   producto, y por eso el contador de "sin ubicar" es visible siempre.
 - **Los radios censales no son barrios.** Son unidades del censo (en Alcira, 15 radios de unas decenas a unos
   cientos de viviendas). Sirven para arrancar y comparar contra la población del Censo 2022, pero puede que
-  la gente piense en "barrios" de otra manera. De ahí la tarea [022](../../docs/BACKLOG.md).
+  la gente piense en "barrios" de otra manera. De ahí la tarea [022](../../docs/gestion/plan-implementacion.md).
 - **Restar para descubrir.** Si un barrio muestra su desglose y todas sus manzanas menos una también, la
   resta revela la que está oculta. Es aceptable mientras el módulo sea solo del administrador, que ya ve el
   padrón completo; **hay que resolverlo antes de abrirlo a otro rol** (criterio de entrada de la etapa 2).
 - **Calidad del dato de origen**: el callejero es de 2025 y un loteo nuevo puede faltar; el padrón trae
-  caracteres rotos (`PEÃ‘A`), que el algoritmo repara pero conviene corregir en origen ([025](../../docs/BACKLOG.md)).
+  caracteres rotos (`PEÃ‘A`), que el algoritmo repara pero conviene corregir en origen ([025](../../docs/gestion/plan-implementacion.md)).
 - **Licencia de las capas** no declarada por el portal. Pendiente de confirmar con la Dirección de
-  Estadística antes de ofrecer esto como parte de un producto vendido ([023](../../docs/BACKLOG.md)).
+  Estadística antes de ofrecer esto como parte de un producto vendido ([023](../../docs/gestion/plan-implementacion.md)).
 - **Disponibilidad de la fuente**: el portal de datos de Estadística tuvo caída en su catálogo durante las
   pruebas. Por eso las capas se **copian** a la base de cada instancia y no se consultan en uso.

@@ -1,6 +1,6 @@
 # G6 — Auditoría: la inmutabilidad no está garantizada y hay eventos que no se registran
 
-> Estado: borrador
+> Estado: implementada; ⏳ aplicación en producción sin confirmar
 > Tamaño estimado: M
 
 ## Problema

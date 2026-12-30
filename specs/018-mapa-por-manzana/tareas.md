@@ -36,7 +36,7 @@ F0 ─► F1 ─► F2 ─► F3 ─► F4 ─► F5 ─► F6 ─► F7 ─► 
 
 - [x] **0.1** Confirmar con el dueño las tres decisiones que tomé por defecto en la spec:
       (a) la lista por manzana **no** muestra la opción política; (b) el nivel superior se rotula
-      **"Radio censal"** hasta cerrar [022](../../docs/BACKLOG.md); (c) un votante cargado a mano queda
+      **"Radio censal"** hasta cerrar [022](../../docs/gestion/plan-implementacion.md); (c) un votante cargado a mano queda
       **"sin calcular"** hasta el próximo recálculo.
       *Verifica:* la tabla de decisiones de la spec registra la respuesta.
 - [x] **0.2** Snapshot de contrato con el servidor levantado contra la base descartable:

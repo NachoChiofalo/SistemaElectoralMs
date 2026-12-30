@@ -1,6 +1,6 @@
 # 017 — Armado de listas (borradores)
 
-> Estado: aprobada
+> Estado: implementada (avance en el [plan](../../docs/gestion/plan-implementacion.md))
 > Tamaño estimado: M
 
 ## Problema
