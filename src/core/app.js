@@ -110,12 +110,28 @@ function crearApp(modulos) {
   app.use(cors({ origin: config.http.origenesCors, credentials: true }));
   app.use(middlewareAcceso);
 
+  // Antes de leer ningun body: un pedido ya limitado no llega a ocupar memoria (QA-014).
+  if (config.http.rateLimit.activo) {
+    app.use('/api/', rateLimit({
+      windowMs: config.http.rateLimit.ventanaMs,
+      max: config.http.rateLimit.max,
+      standardHeaders: true,
+      legacyHeaders: false,
+      // Con trust proxy configurado, req.ip ya es la IP real del cliente. El keyGenerator
+      // manual que tenia el gateway era justamente lo que lo rompia detras de Render.
+      message: { success: false, message: 'Demasiadas solicitudes, intente mas tarde' },
+    }));
+  }
+
   // El parseo de body ahora es global: sin proxy, ningun router necesita el stream
   // crudo salvo la subida de CSV, que multer intercepta antes.
   // Las rutas de auth reciben dos strings: no necesitan el limite de 10 MB que justifica
   // la importacion de CSV, y este parser corre antes de autenticar a nadie (BE-036). El
   // primer parser que ve el body gana, asi que va antes del global.
+  // Los dos formatos que se parsean mas abajo: si falta uno, el login acepta por ahi el
+  // limite general (QA-014).
   app.use('/api/auth', express.json({ limit: '16kb' }));
+  app.use('/api/auth', express.urlencoded({ extended: true, limit: '16kb' }));
   app.use(express.json({ limit: config.http.limiteBody }));
   app.use(express.urlencoded({ extended: true, limit: config.http.limiteBody }));
 
@@ -138,18 +154,6 @@ function crearApp(modulos) {
       memoria: { rssMb: Math.round(process.memoryUsage().rss / 1048576) },
     });
   });
-
-  if (config.http.rateLimit.activo) {
-    app.use('/api/', rateLimit({
-      windowMs: config.http.rateLimit.ventanaMs,
-      max: config.http.rateLimit.max,
-      standardHeaders: true,
-      legacyHeaders: false,
-      // Con trust proxy configurado, req.ip ya es la IP real del cliente. El keyGenerator
-      // manual que tenia el gateway era justamente lo que lo rompia detras de Render.
-      message: { success: false, message: 'Demasiadas solicitudes, intente mas tarde' },
-    }));
-  }
 
   const { services, montados } = registrarModulos(app, modulos);
 

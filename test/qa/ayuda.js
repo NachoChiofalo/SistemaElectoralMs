@@ -85,7 +85,7 @@ async function escuchar(app) {
     servidor.close(resolve);
   });
 
-  return { pedir, cerrar };
+  return { pedir, cerrar, url: base };
 }
 
 /** La aplicacion real, con sus modulos, sobre una base propia recien migrada. */

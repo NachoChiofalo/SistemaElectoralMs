@@ -27,7 +27,9 @@ function construirRutas(auth, usuarios) {
     legacyHeaders: false,
     skipSuccessfulRequests: true,
     skip: () => !config.http.rateLimit.activo,
-    keyGenerator: (req) => `${req.ip}|${String((req.body && req.body.username) || '').trim().toLowerCase()}`,
+    // La clave queda en memoria toda la ventana, asi que el usuario se recorta: la columna
+    // admite 50 caracteres, y con 51 ninguna cuenta real comparte cupo (QA-014).
+    keyGenerator: (req) => `${req.ip}|${String((req.body && req.body.username) || '').trim().toLowerCase().slice(0, 51)}`,
     message: { success: false, message: 'Demasiados intentos de login, intente mas tarde' },
   });
 
