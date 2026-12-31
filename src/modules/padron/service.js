@@ -98,15 +98,16 @@ class PadronService {
   }
 
   async estado() {
+    const codigos = await this.opciones.codigos();
     const [total, estadisticas] = await Promise.all([
       this.repo.contarVotantes(),
-      this.repo.estadisticasBasicas(),
+      this.repo.estadisticasBasicas(codigos),
     ]);
 
     return {
       votantesCargados: total,
       relevamientosRegistrados: Number(estadisticas.total_relevados || 0),
-      opcionesPoliticasDisponibles: await this.opciones.codigos(),
+      opcionesPoliticasDisponibles: codigos,
       // El flag viejo (csvCargado) era estado en memoria que se perdia al reiniciar.
       // Que haya padron cargado se deduce de la base.
       csvCargado: total > 0,

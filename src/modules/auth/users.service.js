@@ -40,9 +40,23 @@ class UsersService {
     return this.repo.roles();
   }
 
-  async actualizarPerfil(userId, datos) {
-    const usuario = await this.repo.actualizarPerfil(userId, datos);
+  /** `undefined` o `null` dejan el campo como esta. */
+  async actualizarPerfil(userId, { nombre_completo, email }, req) {
+    validarTexto('nombre_completo', nombre_completo, { obligatorio: true });
+    validarTexto('email', email);
+
+    const previo = await this.repo.porId(userId);
+    const usuario = await this.repo.actualizarPerfil(userId, { nombre_completo, email });
     if (!usuario) throw errores.noEncontrado('Usuario no encontrado');
+
+    await this.auditoria.registrarDeRequest(req, {
+      operacion: 'MODIFICAR',
+      entidad: 'USUARIO',
+      entidad_id: userId,
+      datos_anteriores: { nombre_completo: previo?.nombre_completo, email: previo?.email },
+      datos_nuevos: { nombre_completo: usuario.nombre_completo, email: usuario.email },
+      detalles: 'Edicion del perfil propio',
+    });
     return usuario;
   }
 
@@ -162,6 +176,14 @@ class UsersService {
       entidad_id: userId,
       detalles: 'Contrasena reseteada por un administrador',
     });
+  }
+}
+
+/** Las dos columnas admiten 100 caracteres. */
+function validarTexto(campo, valor, { obligatorio = false } = {}) {
+  if (valor === undefined || valor === null) return;
+  if (typeof valor !== 'string' || valor.length > 100 || (obligatorio && !valor.trim())) {
+    throw errores.solicitudInvalida(`El campo ${campo} no es valido`);
   }
 }
 

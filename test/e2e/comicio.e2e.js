@@ -145,9 +145,7 @@ describe('comicio en el navegador', { timeout: 180_000 }, () => {
     await pagina.locator('#tab-mesas').click();
   });
 
-  it('R-20: el aviso de confirmacion no promete borrar votos ni fiscales', {
-    todo: 'QA-011: el dialogo dice que se borran votos y fiscales, y el servidor lo rechaza',
-  }, async () => {
+  it('R-20: el aviso de confirmacion no promete borrar votos ni fiscales', async () => {
     await pagina.getByRole('button', { name: 'Eliminar la mesa 1' }).click();
     const texto = await pagina.locator('dialog[open]').innerText();
     await cerrarDialogo();

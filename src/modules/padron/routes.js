@@ -337,15 +337,22 @@ function construirRutas(padron, db) {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename=${nombre}_${hoy}.csv`);
 
-    const filas = await exportar(db, res, soloRelevados);
-
-    // La auditoria va despues de enviar: no debe demorar la descarga.
-    await padron.auditoria.registrarDeRequest(req, {
-      operacion: 'EXPORTAR_CSV',
-      entidad: soloRelevados ? 'relevamiento' : 'padron',
-      datos_nuevos: { total_registros: filas },
-      detalles: `Exportacion CSV de ${soloRelevados ? 'relevamientos' : 'padron'}: ${filas} registros`,
-    });
+    const progreso = { filas: 0 };
+    let completa = false;
+    try {
+      await exportar(db, res, soloRelevados, progreso);
+      completa = !res.destroyed;
+    } finally {
+      // La auditoria va despues de enviar, para no demorar la descarga, y tambien si se
+      // corta: lo que ya salio, salio (QA-017).
+      await padron.auditoria.registrarDeRequest(req, {
+        operacion: 'EXPORTAR_CSV',
+        entidad: soloRelevados ? 'relevamiento' : 'padron',
+        datos_nuevos: { total_registros: progreso.filas, completa },
+        detalles: `Exportacion CSV de ${soloRelevados ? 'relevamientos' : 'padron'}: `
+          + `${progreso.filas} registros${completa ? '' : ' (incompleta)'}`,
+      });
+    }
   });
 
   router.get('/exportar-relevamientos', requireAdmin, exportarComo('relevamientos', true));

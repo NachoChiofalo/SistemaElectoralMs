@@ -63,9 +63,7 @@ describe('permisos en el navegador', { timeout: 180_000 }, () => {
       for (const propia of MENU[rol]) assert.ok(items.includes(propia), `${propia} debe aparecer`);
     });
 
-    it(`ACC-12: el menu de ${rol} es exactamente lo que su rol permite`, {
-      todo: 'QA-010: Padron y Resultados se muestran sin mirar el permiso',
-    }, async () => {
+    it(`ACC-12: el menu de ${rol} es exactamente lo que su rol permite`, async () => {
       assert.deepEqual(await menu(rol), MENU[rol]);
     });
 

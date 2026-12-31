@@ -1,6 +1,6 @@
 /**
  * Sesion y usuarios contra PostgreSQL real, por HTTP: ACC-11, ACC-19, ACC-21, ACC-22,
- * ACC-28, ACC-29 y los hallazgos QA-001, QA-003, QA-004, QA-009, QA-012 y QA-013.
+ * ACC-28, ACC-29 y los hallazgos QA-001, QA-003, QA-004, QA-009, QA-012, QA-013, QA-020 y QA-021.
  *
  * Reglas: R-04, docs/funcional/acceso.md y la tabla de permisos de 06-api-y-datos.
  */
@@ -154,6 +154,31 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
     assert.equal((await renovar(propio.refreshToken)).status, 401);
   });
 
+  const ultimaAuditoria = (operacion, columna, valor) => db.unaFila(
+    `SELECT usuario_username, datos_nuevos, detalles FROM padron.auditoria
+     WHERE operacion = $1 AND ${columna} = $2 ORDER BY id DESC LIMIT 1`, [operacion, valor]);
+
+  await t.test('QA-020: un login fallido con un usuario muy largo igual queda auditado', async () => {
+    const largo = 'x'.repeat(300);
+    const res = await pedir('POST', '/api/auth/login', { body: { username: largo, password: 'mala' } });
+    assert.equal(res.status, 401);
+    assert.ok(await ultimaAuditoria('LOGIN_FALLIDO', 'usuario_username', largo.slice(0, 100)));
+  });
+
+  await t.test('QA-021: editar el propio perfil se valida y queda auditado', async () => {
+    const id = await crearUsuario('perfil', 'consultor');
+    const token = await entrar('perfil');
+    const editar = (body) => pedir('PUT', '/api/users/profile', { token, body });
+
+    for (const body of [{ nombre_completo: 'x'.repeat(101) }, { nombre_completo: '  ' }, { email: 7 }]) {
+      assert.equal((await editar(body)).status, 400, JSON.stringify(body).slice(0, 40));
+    }
+    assert.equal((await editar({ nombre_completo: 'Nombre Nuevo' })).status, 200);
+
+    const registro = await ultimaAuditoria('MODIFICAR', 'entidad_id', String(id));
+    assert.match(JSON.stringify(registro.datos_nuevos), /Nombre Nuevo/);
+  });
+
   await t.test('ACC-22: despues del logout el token queda revocado', async () => {
     const { id, token } = await nuevaSesion('saliente');
     const { session_jti: jti } = await db.unaFila('SELECT session_jti FROM active_sessions WHERE user_id = $1', [id]);
@@ -211,7 +236,7 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
   });
 
   await t.test('ACC-28 / QA-004: desactivarse a si mismo por la edicion de usuario tambien se rechaza',
-    { todo: 'QA-004' }, async () => {
+    async () => {
       const id = await crearUsuario('admin-put', 'administrador');
       const token = await entrar('admin-put');
 

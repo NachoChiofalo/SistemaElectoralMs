@@ -229,7 +229,7 @@ test('relevamientos contra Postgres real', { skip: !base && 'requiere DATABASE_U
     }
   });
 
-  await t.test('PAD-47 / QA-002: estado y health del padron responden con el estado', { todo: 'QA-002' }, async () => {
+  await t.test('PAD-47 / QA-002: estado y health del padron responden con el estado', async () => {
     const { n } = await db.unaFila('SELECT COUNT(*)::int AS n FROM padron.votantes');
 
     const estado = await pedir('GET', '/api/padron/estado', { token: ana });

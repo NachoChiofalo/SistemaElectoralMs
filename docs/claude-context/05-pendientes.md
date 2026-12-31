@@ -11,7 +11,6 @@ Lo sin confirmar o sin resolver. Las historias están en el
 | P1 | El repositorio es público y expone datos internos (H1). No se recuerda por qué es público; falta decidir si pasa a privado |
 | P6 | ⏳ Según el ítem 029, producción corría con `NODE_ENV=development`. Sin verificar el estado actual |
 | P7 | CI fallaría: los `?v=` versionados son hashes de contenido con CRLF (H3); un test falla sin regenerar assets |
-| P8 | `.gitignore` tiene marcas de conflicto de merge sin resolver (H5) |
 
 ## Producción y despliegue
 

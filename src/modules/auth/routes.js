@@ -14,6 +14,14 @@ const jwtHelper = require('../../core/security/jwt');
 function construirRutas(auth, usuarios) {
   const router = express.Router();
 
+  // Un administrador que se desactiva a si mismo deja el sistema sin quien lo reactive por
+  // la interfaz. Vale para las dos rutas que aceptan `activo` (QA-004).
+  const impedirAutoDesactivacion = (req, id, activo) => {
+    if (id === req.user.id && activo === false) {
+      throw errores.solicitudInvalida('No podes desactivar tu propio usuario');
+    }
+  };
+
   // ==================== /api/auth ====================
   const rutasAuth = express.Router();
 
@@ -100,7 +108,7 @@ function construirRutas(auth, usuarios) {
 
   rutasUsuarios.put('/profile', asyncHandler(async (req, res) => {
     const { nombre_completo, email } = req.body || {};
-    const actualizado = await usuarios.actualizarPerfil(req.user.id, { nombre_completo, email });
+    const actualizado = await usuarios.actualizarPerfil(req.user.id, { nombre_completo, email }, req);
     res.json({ success: true, message: 'Perfil actualizado exitosamente', data: actualizado });
   }));
 
@@ -147,6 +155,7 @@ function construirRutas(auth, usuarios) {
     if (activo !== undefined && typeof activo !== 'boolean') {
       throw errores.solicitudInvalida('El campo activo debe ser un valor booleano');
     }
+    impedirAutoDesactivacion(req, id, activo);
 
     const actualizado = await usuarios.actualizar(id, { nombre_completo, email, rol, activo }, req);
     res.json({ success: true, message: 'Usuario actualizado exitosamente', data: actualizado });
@@ -160,11 +169,7 @@ function construirRutas(auth, usuarios) {
       throw errores.solicitudInvalida('El campo activo debe ser un valor booleano');
     }
 
-    // Un administrador que se desactiva a si mismo deja el sistema sin quien lo
-    // reactive por la interfaz.
-    if (id === req.user.id && activo === false) {
-      throw errores.solicitudInvalida('No podes desactivar tu propio usuario');
-    }
+    impedirAutoDesactivacion(req, id, activo);
 
     const actualizado = await usuarios.cambiarEstado(id, activo, req);
     res.json({

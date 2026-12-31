@@ -30,8 +30,8 @@
 
     const NAV_ITEMS = [
         { href: 'dashboard.html', icon: 'fa-tachometer-alt', label: 'Inicio', grupo: 'operacion', key: 'dashboard' },
-        { href: 'index.html', icon: 'fa-list', label: 'Padrón', grupo: 'operacion', key: 'padron' },
-        { href: 'resultados.html', icon: 'fa-chart-bar', label: 'Resultados', grupo: 'operacion', key: 'resultados' },
+        { href: 'index.html', icon: 'fa-list', label: 'Padrón', grupo: 'operacion', key: 'padron', permission: 'padron.view' },
+        { href: 'resultados.html', icon: 'fa-chart-bar', label: 'Resultados', grupo: 'operacion', key: 'resultados', permission: 'resultados.view' },
         // Por permiso y no por rol: en la etapa 1 solo lo tiene el administrador (018).
         { href: 'mapa.html', icon: 'fa-map', label: 'Mapa', grupo: 'operacion', key: 'mapa', permission: 'territorio.view' },
         // Gateado por permiso, no por rol: a diferencia de usuarios/auditoria (siempre

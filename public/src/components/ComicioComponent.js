@@ -1366,7 +1366,7 @@ class ComicioComponent {
     }
 
     async eliminarComicio(id, nombre) {
-        if (!(await this.confirmarEliminar(`¿Eliminar el comicio "${nombre}"? Se borran también sus mesas y votos cargados.`))) return;
+        if (!(await this.confirmarEliminar(`¿Eliminar el comicio "${nombre}"? También sus mesas. No se puede si alguna tiene votos cargados o fiscales asignados.`))) return;
         try {
             const response = await window.apiService.eliminarComicio(id);
             if (response.success) {
@@ -1562,7 +1562,7 @@ class ComicioComponent {
     }
 
     async eliminarMesa(mesaId, numero) {
-        if (!(await this.confirmarEliminar(`¿Eliminar la mesa ${numero}? Se borran también sus votos cargados y fiscales asignados.`))) return;
+        if (!(await this.confirmarEliminar(`¿Eliminar la mesa ${numero}? No se puede si tiene votos cargados o fiscales asignados.`))) return;
         try {
             const response = await window.apiService.eliminarMesa(this.comicioActual.id, mesaId);
             if (response.success) {

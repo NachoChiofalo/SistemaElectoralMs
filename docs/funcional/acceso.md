@@ -27,7 +27,8 @@ lectura obliga a revisarlo.
 
 ## Auditoría ✅
 - Se registran login (también fallido), logout, renovación, cambios de usuarios, padrón,
-  relevamientos, importaciones, exportaciones y ABM de elección: quién, qué, cuándo, IP y valores.
+  relevamientos, importaciones, exportaciones (también las que se cortan, marcadas como
+  incompletas) y ABM de elección: quién, qué, cuándo, IP y valores.
 - Solo inserción: la base rechaza modificar o borrar (R-19). ⏳ aplicado en producción (P5).
 - Fallar al auditar no hace fallar la operación. ✅ (según `docs/tecnico/agregar-modulo.md`)
 - La consulta se filtra por usuario, operación, entidad y fechas; máximo 200 por página.

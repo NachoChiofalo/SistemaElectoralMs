@@ -5,6 +5,18 @@
  * (altas y modificaciones de votantes y relevamientos).
  */
 
+// Largo de las columnas. Un texto mas largo -el usuario de un login fallido lo elige quien
+// intenta entrar- hacia rechazar el registro entero (QA-020).
+const LARGOS = { usuario_nombre: 200, usuario_username: 100, entidad_id: 50, ip_address: 200 };
+
+function recortar(evento) {
+  const recortado = { ...evento };
+  for (const [campo, largo] of Object.entries(LARGOS)) {
+    if (typeof recortado[campo] === 'string') recortado[campo] = recortado[campo].slice(0, largo);
+  }
+  return recortado;
+}
+
 class AuditoriaService {
   constructor(repositorio, logger) {
     this.repo = repositorio;
@@ -17,7 +29,7 @@ class AuditoriaService {
    */
   async registrar(evento) {
     try {
-      await this.repo.insertar(evento);
+      await this.repo.insertar(recortar(evento));
     } catch (error) {
       this.logger.error('No se pudo registrar el evento de auditoria', {
         operacion: evento.operacion,

@@ -56,9 +56,11 @@ function aLinea(fila) {
  * Escribe el CSV en la respuesta.
  *
  * @param {boolean} soloRelevados  true exporta solo votantes con relevamiento.
+ * @param {{filas: number}} [progreso]  filas enviadas hasta ahora; sirve para auditar una
+ *   exportacion que no llega a terminar (QA-017).
  * @returns {Promise<number>} cantidad de filas escritas.
  */
-async function exportar(db, res, soloRelevados) {
+async function exportar(db, res, soloRelevados, progreso = { filas: 0 }) {
   const join = soloRelevados ? 'INNER JOIN' : 'LEFT JOIN';
 
   // El BOM es lo que hace que Excel en Windows abra el archivo en UTF-8 y muestre
@@ -68,7 +70,7 @@ async function exportar(db, res, soloRelevados) {
 
   let escritas = 0;
   try {
-    escritas = await escribirLotes(db, res, join);
+    escritas = await escribirLotes(db, res, join, progreso);
   } catch (error) {
     // Los headers y parte del CSV ya salieron: no se puede responder con un JSON de
     // error. Cortar la conexion es la unica forma de que el cliente se entere de que el
@@ -82,13 +84,28 @@ async function exportar(db, res, soloRelevados) {
   return escritas;
 }
 
-async function escribirLotes(db, res, join) {
+/** Espera a que se vacie el socket, o a que el cliente lo cierre: sin eso quedaba colgada. */
+function esperarSalida(res) {
+  return new Promise((resolve) => {
+    const seguir = () => {
+      res.removeListener?.('drain', seguir);
+      res.removeListener?.('close', seguir);
+      resolve();
+    };
+    res.once('drain', seguir);
+    res.once('close', seguir);
+  });
+}
+
+async function escribirLotes(db, res, join, progreso) {
   let escritas = 0;
   // Cursor keyset: (apellido, nombre, dni) es unico porque dni es la clave primaria.
   // Con OFFSET, la ultima pagina obligaria a Postgres a recorrer toda la tabla.
   let cursor = null;
 
   for (;;) {
+    if (res.destroyed) throw new Error('El cliente corto la descarga');
+
     const condicion = cursor
       ? 'WHERE (v.apellido, v.nombre, v.dni) > ($1, $2, $3)'
       : '';
@@ -114,11 +131,11 @@ async function escribirLotes(db, res, join) {
     const lote = filas.map(aLinea).join('\n');
 
     // Si el socket esta lleno, esperar a que se vacie antes de leer el proximo lote.
-    if (!res.write(`${lote}\n`)) {
-      await new Promise((resolve) => res.once('drain', resolve));
-    }
-
+    const hayLugar = res.write(`${lote}\n`);
     escritas += filas.length;
+    progreso.filas = escritas;
+    if (!hayLugar) await esperarSalida(res);
+
     const ultima = filas[filas.length - 1];
     cursor = { apellido: ultima.apellido, nombre: ultima.nombre, dni: ultima.dni };
 
