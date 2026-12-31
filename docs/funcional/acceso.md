@@ -4,7 +4,9 @@
 - Login con usuario y contraseña. Usuario sin distinguir mayúsculas. El mensaje de error no revela
   si el usuario existe. Un usuario inactivo no entra.
 - **Una sesión por cuenta:** un login nuevo cierra la anterior (R-04).
-- Se cierra por inactividad (30 minutos por defecto, configurable).
+- Se cierra por inactividad (30 minutos por defecto, configurable) y ya no se puede renovar: hay que
+  volver a entrar.
+- Cambiar o resetear la clave cierra la sesión abierta, también la propia.
 - El token se renueva con un refresh token de un solo uso.
 - Cerrar sesión funciona aunque el token haya vencido.
 - Cerrar sesión desde una sesión ya reemplazada por otro login no cierra la nueva (R-04).

@@ -205,8 +205,8 @@ No son escenarios: falta una definición escrita.
 |---|---|
 | Q1 | ¿R-13 alcanza la cantidad de votantes por mesa, los contadores de ubicación del mapa y la lista de una manzana? |
 | Q2 | ¿Qué mensaje debe recibir una cuenta inactiva sin contradecir "no revela si el usuario existe"? |
-| Q3 | Tras un cierre por inactividad, ¿qué debe pasar con la renovación de la sesión? |
-| Q4 | Al cambiar o resetear una clave, ¿qué significa que "se aplica en el próximo pedido"? ¿Se cierra la sesión abierta? |
+| Q3 | Resuelta (2026-12-31): tras un cierre por inactividad no se renueva ([acceso](../funcional/acceso.md)) |
+| Q4 | Resuelta (2026-12-31): cambiar o resetear la clave cierra la sesión abierta ([acceso](../funcional/acceso.md)) |
 | Q5 | ¿Puede un administrador quitarse su rol, o quedar la instancia sin administrador? |
 | Q6 | Si una reimportación cambia el apellido de un límite de mesa, ¿R-21 debe seguir valiendo? (SG1 lo deja como riesgo) |
 | Q7 | R-10 dice que el código no nombra partidos: ¿la carga inicial de opciones por migración es una excepción? |

@@ -116,7 +116,9 @@ async function validar(claims) {
   if (fila.revocado) throw errores.noAutenticado('Token revocado');
   if (!fila.activo) throw errores.noAutenticado('Usuario no valido o inactivo');
 
-  if (!fila.session_jti || fila.session_jti !== claims.jti) {
+  // Sin fila: la cerraron (inactividad, cambio de clave). Con otra: entro otro dispositivo.
+  if (!fila.session_jti) throw errores.noAutenticado('La sesion se cerro');
+  if (fila.session_jti !== claims.jti) {
     throw errores.noAutenticado('Sesion invalida. El usuario ha iniciado sesion en otro dispositivo');
   }
 
@@ -153,6 +155,8 @@ async function validar(claims) {
 async function cerrarPorInactividad(userId) {
   actividadPendiente.delete(userId);
   try {
+    // Primero el refresh token: sin el, la sesion cerrada no se puede renovar (QA-012).
+    await db.query('DELETE FROM refresh_tokens WHERE user_id = $1', [userId]);
     await db.query('DELETE FROM active_sessions WHERE user_id = $1', [userId]);
   } catch (error) {
     logger.warn('No se pudo eliminar la sesion expirada', { userId, error: error.message });

@@ -1,6 +1,6 @@
 /**
  * Sesion y usuarios contra PostgreSQL real, por HTTP: ACC-11, ACC-19, ACC-21, ACC-22,
- * ACC-28, ACC-29 y los hallazgos QA-001, QA-003, QA-004 y QA-009.
+ * ACC-28, ACC-29 y los hallazgos QA-001, QA-003, QA-004, QA-009, QA-012 y QA-013.
  *
  * Reglas: R-04, docs/funcional/acceso.md y la tabla de permisos de 06-api-y-datos.
  */
@@ -108,6 +108,50 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
     assert.equal((await yo(token)).status, 401, '31 minutos despues del ultimo pedido, vence');
     assert.equal(await sesionesDe(id), 0);
     assert.equal((await yo(token)).status, 401, 'no revive');
+  });
+
+  const renovar = (refreshToken) => pedir('POST', '/api/auth/refresh', { body: { refreshToken } });
+
+  async function ingresar(username) {
+    const id = await crearUsuario(username, 'consultor');
+    const res = await pedir('POST', '/api/auth/login', { body: { username, password: app.CLAVE } });
+    assert.equal(res.status, 200);
+    return { id, ...res.cuerpo.data };
+  }
+
+  await t.test('QA-012: cerrada por inactividad, la sesion no se puede renovar', async () => {
+    const detectada = await ingresar('inactivo');
+    await envejecer(detectada.id, 31);
+    assert.equal((await yo(detectada.accessToken)).status, 401);
+    assert.equal((await renovar(detectada.refreshToken)).status, 401);
+
+    // Sin ningun pedido previo que la diera por vencida: es lo que pasa con el token vencido.
+    const sinDetectar = await ingresar('dormido');
+    await envejecer(sinDetectar.id, 31);
+    assert.equal((await renovar(sinDetectar.refreshToken)).status, 401);
+
+    const reciente = await ingresar('reciente');
+    await envejecer(reciente.id, 29);
+    assert.equal((await renovar(reciente.refreshToken)).status, 200, 'dentro del limite se renueva');
+  });
+
+  await t.test('QA-013: cambiar o resetear la clave cierra la sesion abierta y su renovacion', async () => {
+    const reseteado = await ingresar('reseteado');
+    assert.equal((await yo(reseteado.accessToken)).status, 200);
+    const reset = await pedir('POST', `/api/users/${reseteado.id}/reset-password`, {
+      token: admin, body: { newPassword: 'otra-clave-nueva-1' },
+    });
+    assert.equal(reset.status, 200);
+    assert.equal((await yo(reseteado.accessToken)).status, 401);
+    assert.equal((await renovar(reseteado.refreshToken)).status, 401);
+
+    const propio = await ingresar('propio');
+    const cambio = await pedir('POST', '/api/users/change-password', {
+      token: propio.accessToken, body: { currentPassword: app.CLAVE, newPassword: 'otra-clave-nueva-2' },
+    });
+    assert.equal(cambio.status, 200);
+    assert.equal((await yo(propio.accessToken)).status, 401);
+    assert.equal((await renovar(propio.refreshToken)).status, 401);
   });
 
   await t.test('ACC-22: despues del logout el token queda revocado', async () => {

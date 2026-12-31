@@ -137,7 +137,10 @@ class AuthService {
    * @throws {AppError} 401 si el refresh token no es valido o vencio.
    */
   async renovar(refreshToken, req) {
-    const usuario = await this.repo.porRefreshToken(jwtHelper.hashRefreshToken(refreshToken));
+    const usuario = await this.repo.porRefreshToken(
+      jwtHelper.hashRefreshToken(refreshToken),
+      config.sesiones.timeoutInactividadMs,
+    );
 
     if (!usuario) throw errores.noAutenticado('Refresh token invalido o expirado');
     if (!usuario.activo) throw errores.sinPermiso('Usuario inactivo');

@@ -146,6 +146,19 @@ class AuthService {
     }
 
     /**
+     * Sesión cerrada del lado del servidor, por ejemplo al cambiar la clave
+     */
+    showSessionClosedMessage() {
+        this._showModal({
+            tono: 'info',
+            icon: 'fa-clock',
+            title: 'Sesión cerrada',
+            body: 'Su sesión se cerró. Vuelva a ingresar.',
+            sub: 'Será redirigido al inicio de sesión…'
+        });
+    }
+
+    /**
      * Mostrar mensaje de sesión cerrada por otro dispositivo
      */
     showSessionKickedMessage() {
@@ -342,6 +355,8 @@ class AuthService {
 
         if (isOtherDevice) {
             this.showSessionKickedMessage();
+        } else if (message?.includes('se cerro')) {
+            this.showSessionClosedMessage();
         } else {
             this.showSessionExpiredMessage();
         }

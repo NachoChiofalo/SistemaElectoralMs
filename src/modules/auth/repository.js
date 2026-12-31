@@ -83,8 +83,12 @@ class AuthRepository {
     });
   }
 
-  /** Refresh token vigente junto con el usuario al que pertenece. `token` ya viene hasheado. */
-  porRefreshToken(token) {
+  /**
+   * Refresh token vigente junto con el usuario al que pertenece. `token` ya viene hasheado.
+   * Exige ademas una sesion activa y sin vencer por inactividad: renovar no puede revivir una
+   * sesion cerrada, ni una que ningun pedido llego todavia a dar por vencida (QA-012).
+   */
+  porRefreshToken(token, inactividadMs) {
     return this.db.unaFila(
       `SELECT
          rt.user_id AS id, u.username, u.nombre_completo, u.email, u.activo,
@@ -92,12 +96,14 @@ class AuthRepository {
          ARRAY_REMOVE(ARRAY_AGG(p.codigo), NULL) AS permisos
        FROM refresh_tokens rt
        JOIN usuarios u ON rt.user_id = u.id
+       JOIN active_sessions s ON s.user_id = u.id
+        AND s.last_activity > CURRENT_TIMESTAMP - $2 * INTERVAL '1 millisecond'
        LEFT JOIN roles r ON u.rol_id = r.id
        LEFT JOIN rol_permisos rp ON r.id = rp.rol_id
        LEFT JOIN permisos p ON rp.permiso_id = p.id
        WHERE rt.token = $1 AND rt.expires_at > CURRENT_TIMESTAMP
        GROUP BY rt.user_id, u.username, u.nombre_completo, u.email, u.activo, r.nombre`,
-      [token],
+      [token, inactividadMs],
     );
   }
 
@@ -207,12 +213,18 @@ class AuthRepository {
     );
   }
 
+  /** Cambia la clave y, en la misma transaccion, saca a quien estuviera adentro (QA-013). */
   cambiarPassword(userId, passwordHash) {
-    return this.db.unaFila(
-      `UPDATE usuarios SET password_hash = $1, updated_at = CURRENT_TIMESTAMP
-       WHERE id = $2 RETURNING id`,
-      [passwordHash, userId],
-    );
+    return this.db.transaccion(async (cliente) => {
+      const { rows } = await cliente.query(
+        `UPDATE usuarios SET password_hash = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2 RETURNING id`,
+        [passwordHash, userId],
+      );
+      await cliente.query('DELETE FROM refresh_tokens WHERE user_id = $1', [userId]);
+      await cliente.query('DELETE FROM active_sessions WHERE user_id = $1', [userId]);
+      return rows[0] || null;
+    });
   }
 
   cambiarEstado(userId, activo) {

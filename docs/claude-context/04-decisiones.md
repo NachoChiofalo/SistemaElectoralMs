@@ -26,6 +26,8 @@ cambiar de Supabase (R-06); migrar los nombres de iconos de Font Awesome ([front
 - El usuario se compara sin distinguir mayúsculas; se conserva como se escribió.
 - El email no es único hasta que una función lo use.
 - El rango de una mesa sigue siendo dos DNI: corregir el apellido de un votante límite lo mueve.
+- (2026-12-31) La inactividad impide renovar y un cambio de clave cierra la sesión
+  ([acceso](../funcional/acceso.md)).
 - Riesgo aceptado: la aplicación usa el rol dueño de la base. Revisar si crece el equipo o los datos.
 
 El relato original está en el [backlog archivado](../archivo/BACKLOG.md).
