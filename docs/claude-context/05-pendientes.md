@@ -10,7 +10,6 @@ Lo sin confirmar o sin resolver. Las historias están en el
 |---|---|
 | P1 | El repositorio es público y expone datos internos (H1). No se recuerda por qué es público; falta decidir si pasa a privado |
 | P6 | ⏳ Según el ítem 029, producción corría con `NODE_ENV=development`. Sin verificar el estado actual |
-| P7 | CI fallaría: los `?v=` versionados son hashes de contenido con CRLF (H3); un test falla sin regenerar assets |
 
 ## Producción y despliegue
 
@@ -50,5 +49,4 @@ Lo sin confirmar o sin resolver. Las historias están en el
 | ID | Pendiente |
 |---|---|
 | P17 | `verificar-componentes.js` dio 89/90 (tabla de Resultados con desplazamiento), con datos sintéticos; confirmar en la máquina de desarrollo |
-| P18 | La paginación del padrón pide páginas fuera de rango (ítem 030) |
 | P20 | Comentarios en `src/`, `test/` y `scripts/` todavía apuntan a las rutas viejas de `docs/` (no se tocó código) |

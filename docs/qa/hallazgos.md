@@ -231,7 +231,7 @@ el 500 no controlado y el riesgo de dato corrupto.
 | ⬛ FE-011 | Gráfico "Sin datos" queda roto permanentemente | Bug | Frontend |
 | ⬛ FE-013 | CSS colisionante entre `padron-styles` y `resultados-styles` | Bug/Inconsistencia | Frontend |
 | ⬛ FE-014 | `ApiService.request()` devuelve `undefined` en 401 | Bug | Frontend |
-| FE-015 | N+1 de asignaciones de fiscales tras cada guardado | Performance | Frontend |
+| ⬛ FE-015 | N+1 de asignaciones de fiscales tras cada guardado | Performance | Frontend |
 | ⬛ BE-003 | `TRUST_PROXY` como string sin convertir a número | Bug/Seguridad | Backend |
 | ⬛ BE-004 | Rate limit global insuficiente contra fuerza bruta | Seguridad | Backend |
 | ⬛ BE-005 | `POST /votantes` sobrescribe en silencio a un votante existente | Bug | Backend |
@@ -318,7 +318,7 @@ actual.
 | ⬛ FE-034 | `<label>` sin `for` en selector de registros por página | UX/Accesibilidad | Frontend |
 | FE-035 | `formatearTipo`/`mostrarToast` duplicados entre componentes | Mantenibilidad | Frontend |
 | ⬛ FE-036 | Sin tope de candidatos/suplentes en el cliente (Listas) | Inconsistencia | Frontend |
-| FE-037 | Pérdida de foco al mover/quitar candidatos (Listas) | UX | Frontend |
+| ⬛ FE-037 | Pérdida de foco al mover/quitar candidatos (Listas) | UX | Frontend |
 | ⬛ FE-038 (obsoleto: `mesaEnEdicionVotos` ya se lee, es el guard de G1) | Código muerto `mesaEnEdicionVotos` | Mantenibilidad | Frontend |
 | ⬛ FE-039 | `colorFuerzaVar` sin cast defensivo | Seguridad | Frontend |
 | ⬛ FE-040 (obsoleto: sin `comicioView` los modales no existen) | Escape no cierra modal de fiscal sin `comicioView` | UX | Frontend |
@@ -341,7 +341,7 @@ actual.
 | ⬛ BE-033 | Orden de migraciones depende de disciplina de nombres | Mantenibilidad | Backend |
 | ⬛ BE-034 | Orígenes CORS de localhost hardcodeados en producción | Mantenibilidad | Backend |
 | ⬛ BE-035 | `crossOriginEmbedderPolicy: false` sin justificación | Mantenibilidad | Backend |
-| 🟢 BE-036 | Límite de body 10MB antes de auth/rate limit específico | Performance/Seguridad | Backend |
+| ⬛ BE-036 | Límite de body 10MB antes de auth/rate limit específico | Performance/Seguridad | Backend |
 | ⬛ BE-037 | Sin `server.requestTimeout` explícito | Performance/Seguridad | Backend |
 | ⬛ BE-038 | `auditoria/estadisticas` sin límite en `porUsuario`/`porTipo` | Performance | Backend |
 | ⬛ BE-039 | Inconsistencia de forma de respuesta en listado de auditoría | Inconsistencia | Backend |
@@ -380,11 +380,11 @@ actual.
 
 Lectura y búsqueda en el código de la rama; no se probó en pantalla ni contra producción.
 
-**Siguen abiertos (27)**
+**Siguen abiertos (25)**
 
 | Área | IDs |
 |---|---|
-| Pantallas | FE-002 (token en `localStorage`), FE-015, FE-028, FE-029, FE-033, FE-035, FE-037, FE-056 |
+| Pantallas | FE-002 (token en `localStorage`), FE-028, FE-029, FE-033, FE-035, FE-056 |
 | Servidor | BE-042, BE-045, BE-052, BE-053, BE-054 |
 | Base de datos | DB-007, DB-014, DB-017, DB-027, DB-028, DB-029, DB-030, DB-032, DB-036, DB-038, DB-040, DB-041, DB-042, DB-043 |
 
@@ -393,10 +393,14 @@ Lectura y búsqueda en el código de la rama; no se probó en pantalla ni contra
 | ID | Qué falta |
 |---|---|
 | BE-027 (G2) | Borrar un fiscal arrastra sus asignaciones y la auditoría guarda solo al fiscal (P14) |
-| BE-036 | El login quedó limitado (QA-014); el resto de las rutas sigue admitiendo 10 MB antes de autenticar |
 | DB-023 | Solo mesas y asignaciones tienen `updated_at` |
 | DB-037 | `mesas.numero` tiene su `CHECK`; `fiscales.dni` no es único |
 | FE-049 | La descarga quedó unificada; los dos `<select>` de roles siguen duplicados |
+
+**Corregidos después de la reverificación (2026-12-31, sin desplegar):** FE-015 (los fiscales de cada
+mesa se piden solo con la pestaña Fiscales a la vista; al abrirla sigue siendo un pedido por mesa),
+FE-037 (Listas conserva el foco) y BE-036 (el cuerpo general bajó de 10 MB a 1 MB; se sigue leyendo
+antes de autenticar).
 
 **No se pueden comprobar desde el repositorio:** DB-001 (copia de seguridad en una máquina), DB-010
 (rol de la base en producción), DB-026 (worktree local), y si G6 está aplicada en producción.

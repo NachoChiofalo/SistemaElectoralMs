@@ -6,6 +6,7 @@ class PadronComponent {
         this.container = null;
         this.estado = {
             paginaActual: 1,
+            totalPaginas: 1,
             filtros: {},
             ordenamiento: { campo: 'apellido', direccion: 'asc' },
             cargando: false
@@ -1232,6 +1233,7 @@ class PadronComponent {
      */
     renderizarPaginacion(paginacion) {
         const { paginaActual, totalPaginas } = paginacion || {};
+        this.estado.totalPaginas = totalPaginas || 1;
 
         // lib/paginacion.js: un <nav> con nombre, anterior/siguiente con nombre accesible y
         // la página actual con aria-current. Una sola página no dibuja nada.
@@ -1421,6 +1423,10 @@ class PadronComponent {
      * Ir a página específica
      */
     irAPagina(pagina) {
+        // Un clic en el ícono de un botón deshabilitado igual llega a la delegación. Y
+        // `paginaActual` cambia al pedir, no al recibir: también frena el doble clic (030).
+        if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.estado.totalPaginas) return;
+        if (pagina === this.estado.paginaActual) return;
         this.estado.paginaActual = pagina;
         this.actualizarTabla();
     }

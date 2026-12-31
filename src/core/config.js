@@ -155,7 +155,7 @@ const config = {
       // Intentos de login fallidos por IP + usuario dentro de la misma ventana (BE-004/006).
       loginMax: entero(process.env.RATE_LIMIT_LOGIN_MAX, 10),
     },
-    limiteBody: process.env.BODY_LIMIT || '10mb',
+    limiteBody: process.env.BODY_LIMIT || '1mb',
     // Tiempo maximo para recibir un request completo (BE-037). Node 20 deja 5 minutos; la
     // subida de un CSV grande es lo mas lento que se espera, por eso no baja de 2.
     requestTimeoutMs: entero(process.env.REQUEST_TIMEOUT_MS, 120_000),

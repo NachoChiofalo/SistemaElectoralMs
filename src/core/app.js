@@ -124,8 +124,8 @@ function crearApp(modulos) {
 
   // El parseo de body ahora es global: sin proxy, ningun router necesita el stream
   // crudo salvo la subida de CSV, que multer intercepta antes.
-  // Las rutas de auth reciben dos strings: no necesitan el limite de 10 MB que justifica
-  // la importacion de CSV, y este parser corre antes de autenticar a nadie (BE-036). El
+  // Las rutas de auth reciben dos strings: les alcanza con mucho menos que el limite
+  // general, y este parser corre antes de autenticar a nadie (BE-036). El
   // primer parser que ve el body gana, asi que va antes del global.
   // Los dos formatos que se parsean mas abajo: si falta uno, el login acepta por ahi el
   // limite general (QA-014).

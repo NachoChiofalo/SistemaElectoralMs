@@ -3,7 +3,7 @@
  *
  * Reglas: R-20, R-21, R-22, docs/funcional/eleccion.md. Las pruebas son un recorrido: van en orden.
  */
-const { prepararEntorno, aviso, hasta } = require('./ayuda');
+const { prepararEntorno, aviso, hasta, dormir } = require('./ayuda');
 
 const entorno = prepararEntorno('comicio');
 
@@ -142,6 +142,22 @@ describe('comicio en el navegador', { timeout: 180_000 }, () => {
     assert.equal(await metrica('Mesas cargadas'), '1/2');
     assert.equal(await metrica('Votantes asignados'), '20');
     assert.match(await metrica('Participación'), /^40([.,]0+)?%$/);
+    await pagina.locator('#tab-mesas').click();
+  });
+
+  it('FE-015: guardar votos no pide los fiscales; abrir la pestaña si, y muestra la franja', async () => {
+    const pedidos = () => nav.respuestas.filter((r) => r.metodo === 'GET' && /\/mesas\/\d+\/asignaciones$/.test(r.ruta)).length;
+    const antes = pedidos();
+    await abrirVotos();
+    const refresco = pagina.waitForResponse((r) => /\/api\/comicio\/\d+$/.test(new URL(r.url()).pathname));
+    await pagina.locator('#btn-guardar-votos').click();
+    await refresco;
+    await dormir(500); // si los pidiera, saldrian apenas llega el comicio
+    assert.equal(pedidos(), antes);
+
+    await pagina.locator('#tab-fiscales').click();
+    await pagina.locator('#calendario-comicio .calendario-bloque', { hasText: 'Marta Fiscal' }).waitFor();
+    assert.equal(pedidos(), antes + 2, 'uno por mesa');
     await pagina.locator('#tab-mesas').click();
   });
 

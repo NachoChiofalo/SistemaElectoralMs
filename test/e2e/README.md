@@ -32,6 +32,7 @@ instalan navegadores desde acá.
 | `importar.e2e.js` | E2E-05 |
 | `mapa.e2e.js` | E2E-06 |
 | `comicio.e2e.js` | E2E-07 |
+| `listas.e2e.js` | Foco del teclado en Listas (FE-037) |
 | `ayuda.js`, `territorio-sintetico.js` | Apoyo; no son pruebas |
 
 Las pruebas marcadas `todo` son fallos conocidos (`QA-00x` en

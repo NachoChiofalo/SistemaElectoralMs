@@ -26,7 +26,7 @@ no se reusa.
 | 004 | `build:assets` y tests en CI | El CI falla si el build deja cambios en `public/` o un test falla | 3 | — | ✅ | `6f327d7`. El CI solo corre en `main`/`master` (040) |
 | 011 | Deuda conocida al día | Sin entradas falsas en la guía | 1 | — | ✅ | backlog 2026-10-07 |
 | 042 | Resolver las marcas de conflicto de `.gitignore` | `.gitignore` sin `<<<<<<<`, `=======` ni `>>>>>>>`; las reglas que se querían siguen ignorando | 1 | — | ✅ | Marcas quitadas; ignora `.env.*` (salvo el ejemplo) y todo CSV |
-| 040 | CI en verde y sobre la rama de trabajo | En un checkout limpio, `npm test` pasa sin regenerar assets y corre también en Node 20; fines de línea fijados en `.gitattributes`; el CI corre en `dev` y `main` | 3 | — | 🟡 | H3, P7. QA-005 corregido y assets regenerados; faltan `.gitattributes` y CI en `dev` |
+| 040 | CI en verde y sobre la rama de trabajo | En un checkout limpio, `npm test` pasa sin regenerar assets y corre también en Node 20; fines de línea fijados en `.gitattributes`; el CI corre en `dev` y `main` | 3 | — | 🟡 | H3. QA-005 corregido, assets regenerados y fines de línea fijados en `.gitattributes`; falta el CI en `dev` (039) |
 | 039 | Desplegar desde `main` y trabajar en `dev` | Render despliega `main`; existe `dev`; el CI corre en ambas; documentado en despliegue; `refactor/monolito-modular` ya no despliega | 5 | 040, 041, 043 |  | P2 |
 | 044 | Lint y formato | `npm run lint` y la comprobación de formato pasan y corren en CI; el reformateo va en un PR aparte | 5 | 040 |  | propuesta de Fase 0 |
 | 043 | Saber qué hay en producción | Anotado el commit desplegado, la salida de `migrate:status` y las variables (sin valores secretos); resuelto si el arranque migra solo | 2 | — |  | P3, P5 |
@@ -55,7 +55,7 @@ no se reusa.
 | G5 | Integridad del DNI y la edad | Alta con DNI de 7 u 8 dígitos o 400; `CHECK` de rango; edad calculada desde el año de nacimiento | 3 | 033 | ✅ | `service.js`, `006_check_rangos.sql`; DB-005 cerrado el 2026-10-07 |
 | 037 | Padrón: salto de página, filtro por dirección e inicial | Los filtros y la paginación funcionan en escritorio y móvil | 3 | 033 | ✅ | `cbcc34f`, `dbd1302`, `5ba9b48` |
 | 026 | La pantalla no contradice al servidor | Una versión por DNI y escrituras en fila; prueba de Playwright del circuito; una semana sin 409 propio | 5 | 012 | 🟡 | [spec](../../specs/026-pantalla-coherente-con-servidor/spec.md): cliente hecho; faltan prueba (tarea 6) y verificación (7) |
-| 030 | La paginación no pide páginas de más | `irAPagina` ignora páginas fuera de `1..total`, la actual y la ya pedida; test con "Anterior" deshabilitado | 2 | — |  | P18 |
+| 030 | La paginación no pide páginas de más | `irAPagina` ignora páginas fuera de `1..total`, la actual y la ya pedida; test con "Anterior" deshabilitado | 2 | — | ✅ | `PadronComponent.js`; `padron.e2e.js` y `frontend-regresiones.test.js`. Sin desplegar |
 | 028 | Avisar que hay versión nueva | Si cambian los assets, una pestaña abierta muestra un aviso no bloqueante, nunca recarga sola; hay test | 3 | — |  |  |
 | 027 | Diagnosticar un reporte sin depender del relato | El log marca `propio: true` en un 409 propio; cada respuesta lleva `X-Request-Id` visible en el error; guía de diagnóstico | 3 | — |  |  |
 | 014 | Señal de presencia en la ficha | Se ve quién tiene la ficha abierta sin bloquear; una pestaña cerrada no la deja marcada | 5 | 012 (dato del paso 3.6), 026 |  | Se decide con datos |
@@ -111,7 +111,7 @@ no se reusa.
 | 049 | Corregir los hallazgos de QA restantes | Cada QA medio o bajo queda corregido o descartado con motivo | 8 | 048 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-002 a 004, 010, 011, 017, 018 y 020 a 022 corregidos, sin desplegar; 019 en parte (sin límite de pedidos); falta 016 |
 | 031 | Entender los reinicios en Render | Causa identificada con los eventos de Render y documentada | 1 | 043 |  |  |
 | 010 | Sesiones en Redis | Invalidación exacta con dos instancias | 8 | — |  | Solo si se corren dos instancias |
-| 045 | Hallazgos abiertos de la revisión de código | Cada abierto de [hallazgos](../qa/hallazgos.md) queda cerrado o descartado con motivo | 13 | — | 🟡 | Reverificados el 2026-12-31: 27 abiertos y 5 en parte ([hallazgos](../qa/hallazgos.md#reverificación-2026-12-31)) |
+| 045 | Hallazgos abiertos de la revisión de código | Cada abierto de [hallazgos](../qa/hallazgos.md) queda cerrado o descartado con motivo | 13 | — | 🟡 | Reverificados el 2026-12-31: quedan 25 abiertos y 4 en parte tras corregir FE-015, FE-037 y BE-036 ([hallazgos](../qa/hallazgos.md#reverificación-2026-12-31)) |
 
 ## Orden propuesto
 

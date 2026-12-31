@@ -410,6 +410,23 @@ class ListasComponent {
         if (accion === 'quitar-suplente') return this.quitarSuplente(indice, ci, si);
     }
 
+    /**
+     * Devuelve el foco despues de volver a dibujar: sin esto, quien usa teclado lo pierde en
+     * cada clic (FE-037). Prueba las acciones en orden, porque la primera puede haber quedado
+     * deshabilitada (llego al tope); si no queda ninguna fila, va al boton de agregar.
+     */
+    enfocarBoton(indice, acciones, ci, si = null) {
+        const tarjeta = document.querySelector(`.lista-card[data-indice="${indice}"]`);
+        const candidato = tarjeta?.querySelector(`[data-candidato-indice="${ci}"]`);
+        const fila = si === null ? candidato : candidato?.querySelector(`[data-suplente-indice="${si}"]`);
+        const boton = acciones
+            .map((accion) => fila?.querySelector(`[data-accion="${accion}"]:not([disabled])`))
+            .find(Boolean)
+            || (si === null ? tarjeta : candidato)
+                ?.querySelector(`[data-accion="${si === null ? 'agregar-candidato' : 'agregar-suplente'}"]`);
+        boton?.focus();
+    }
+
     // ---- Edicion: candidatos ----
 
     agregarCandidato(indice) {
@@ -432,18 +449,21 @@ class ListasComponent {
         candidatos.splice(hacia, 0, item);
         this.listas[indice].sucia = true;
         this.renderizarTarjetas();
+        this.enfocarBoton(indice, hacia < desde ? ['subir-candidato', 'bajar-candidato'] : ['bajar-candidato', 'subir-candidato'], hacia);
     }
 
     quitarCandidato(indice, ci) {
         this.listas[indice].candidatos.splice(ci, 1);
         this.listas[indice].sucia = true;
         this.renderizarTarjetas();
+        this.enfocarBoton(indice, ['quitar-candidato'], Math.min(ci, this.listas[indice].candidatos.length - 1));
     }
 
     toggleDetalle(indice, ci) {
         const candidato = this.listas[indice].candidatos[ci];
         candidato.detalleAbierto = !candidato.detalleAbierto;
         this.renderizarTarjetas();
+        this.enfocarBoton(indice, ['toggle-detalle'], ci);
     }
 
     // ---- Edicion: suplentes ----
@@ -468,12 +488,14 @@ class ListasComponent {
         suplentes.splice(hacia, 0, item);
         this.listas[indice].sucia = true;
         this.renderizarTarjetas();
+        this.enfocarBoton(indice, hacia < desde ? ['subir-suplente', 'bajar-suplente'] : ['bajar-suplente', 'subir-suplente'], ci, hacia);
     }
 
     quitarSuplente(indice, ci, si) {
         this.listas[indice].candidatos[ci].suplentes.splice(si, 1);
         this.listas[indice].sucia = true;
         this.renderizarTarjetas();
+        this.enfocarBoton(indice, ['quitar-suplente'], ci, Math.min(si, this.listas[indice].candidatos[ci].suplentes.length - 1));
     }
 
     // ---- Descarte / eliminacion ----

@@ -37,6 +37,14 @@ test('QA-014: cuerpo y memoria del login sin sesion', async (t) => {
     assert.equal((await formulario(`username=${GRANDE}&password=x`, '203.0.113.11')).status, 413);
   });
 
+  await t.test('BE-036: fuera del login, un cuerpo de mas de 1 MB se rechaza sin sesion; uno normal llega al control de sesion', async () => {
+    const enviar = (kb) => http.pedir('PUT', '/api/padron/relevamientos/90000001', {
+      body: { observacion: 'a'.repeat(kb * 1024) }, headers: desde('203.0.113.14'),
+    });
+    assert.equal((await enviar(1100)).status, 413);
+    assert.equal((await enviar(900)).status, 401);
+  });
+
   await t.test('pasado el limite de pedidos, el cuerpo ni se lee', async () => {
     for (let i = 0; i < 30; i += 1) await http.pedir('GET', '/api/auth/me', { headers: desde('203.0.113.12') });
     // JSON roto: si se parseara antes del limite, responderia 400.

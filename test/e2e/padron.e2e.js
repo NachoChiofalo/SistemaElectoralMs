@@ -56,6 +56,29 @@ describe('padron en el navegador', { timeout: 180_000 }, () => {
     assert.deepEqual(nav.errores, []);
   });
 
+  it('030: la paginacion no pide paginas fuera de rango ni la que ya esta', async () => {
+    const { pagina, errores } = await abrir(await nuevoUsuario('encargado_relevamiento'));
+    const pedidas = [];
+    pagina.on('request', (r) => {
+      const u = new URL(r.url());
+      if (u.pathname === '/api/padron/votantes') pedidas.push(u.searchParams.get('pagina'));
+    });
+    const nav = pagina.locator('nav.paginacion');
+    await nav.waitFor();
+    pedidas.length = 0;
+
+    // El clic en el icono de un boton deshabilitado, y los limites.
+    await nav.getByLabel('Página anterior').locator('i').dispatchEvent('click');
+    await nav.getByLabel('Página 1', { exact: true }).click();
+    assert.deepEqual(pedidas, []);
+
+    await nav.getByLabel('Página siguiente').dblclick();
+    await nav.locator('[aria-current="page"][data-pagina="2"]').waitFor();
+    assert.equal(pedidas[0], '2');
+    assert.equal(new Set(pedidas).size, pedidas.length, `sin repetidos: ${pedidas}`);
+    assert.deepEqual(errores, []);
+  });
+
   it('PAD-30: las condiciones se guardan juntas, persisten y se pueden limpiar', async () => {
     const dni = '90000009';
     const nav = await abrir(await nuevoUsuario('encargado_relevamiento'), null);

@@ -6,7 +6,7 @@
   (el de `auth` protege ruta por ruta porque el login es público).
 - **Contraseñas:** bcrypt costo 12, 8 caracteres a 72 bytes.
 - **Límites:** global en `/api` (1000 por 15 min) y aparte en login; cuerpo de `/api/auth` 16 KB,
-  resto 10 MB; CSV 25 MB.
+  resto 1 MB (`BODY_LIMIT`); CSV 25 MB.
 - **CSP:** `script-src 'self'` sin `unsafe-inline`; `style-src` todavía lo permite.
 - **XSS:** todo dato de usuario en una plantilla pasa por `escaparHtml`.
 - **Base:** consultas parametrizadas; auditoría de solo inserción.

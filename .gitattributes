@@ -9,6 +9,10 @@
 #
 # Declararlo explicito cuesta nada y saca la heuristica del medio.
 
+# Todo el texto con LF, tambien en Windows: el ?v= de public/ es un hash del contenido, y con
+# CRLF en el arbol de trabajo salia otro que el del CI (historia 040).
+* text=auto eol=lf
+
 *.br    binary
 *.gz    binary
 *.woff2 binary

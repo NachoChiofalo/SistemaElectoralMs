@@ -676,6 +676,7 @@ class ComicioComponent {
     alCambiarSubTab(key) {
         this.subTabActual = key;
         if (key === 'resultados') this.cargarResultadosComicioActual();
+        if (key === 'fiscales') this.cargarAsignacionesDelComicio();
     }
 
     // ---- Fuerzas de este comicio (participación) ----
@@ -1407,10 +1408,10 @@ class ComicioComponent {
 
             this.renderizarMesas();
             this.renderizarFuerzasComicio();
-            if (this.permisos.fiscalesView) await this.cargarAsignacionesDelComicio();
 
             if (resetSubTab) this.mostrarSubTab('mesas');
             else if (this.subTabActual === 'resultados') this.cargarResultadosComicioActual();
+            else if (this.subTabActual === 'fiscales') this.cargarAsignacionesDelComicio();
 
             // Al cambiar de vista el foco pasa al título de la nueva, para que quien navega con
             // teclado o lector de pantalla no quede en un botón que ya no está en pantalla.
@@ -1650,17 +1651,28 @@ class ComicioComponent {
 
     // ---- Calendario de fiscales del comicio ----
 
+    /**
+     * Un pedido por mesa: por eso solo corre con la pestaña Fiscales a la vista, y no tras
+     * cada mesa o voto guardado (FE-015).
+     */
     async cargarAsignacionesDelComicio() {
-        this.asignacionesPorMesa = new Map();
-        const mesas = this.comicioActual.mesas || [];
+        const comicio = this.comicioActual;
+        if (!comicio) return;
+        const asignaciones = new Map();
+        const mesas = comicio.mesas || [];
+        const cont = $('calendario-comicio');
+        if (cont && mesas.length) cont.innerHTML = estados.cargando('Cargando los fiscales…');
         await Promise.all(mesas.map(async (m) => {
             try {
                 const response = await window.apiService.asignacionesDeMesa(m.id);
-                if (response.success) this.asignacionesPorMesa.set(m.id, response.data);
+                if (response.success) asignaciones.set(m.id, response.data);
             } catch (error) {
                 console.error('Error cargando asignaciones de mesa', m.id, error);
             }
         }));
+        // Mientras esperaba se salió del comicio o se lo volvió a cargar: esto ya es viejo.
+        if (this.comicioActual !== comicio) return;
+        this.asignacionesPorMesa = asignaciones;
         this.renderizarCalendarioComicio();
     }
 

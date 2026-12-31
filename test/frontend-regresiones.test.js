@@ -245,3 +245,23 @@ test('la sesión se renueva con el refresh token y un error de red no la cierra'
   assert.match(api, /!endpoint\.includes\('\/api\/auth\/refresh'\)/, 'el 401 del refresh no dispara logout');
   assert.match(api, /falla\.status = response\.status/);
 });
+
+test('irAPagina ignora paginas fuera de rango, la actual y la ya pedida (030)', () => {
+  const PadronComponent = require('vm').runInNewContext(
+    `${leer('src', 'components', 'PadronComponent.js')}\nPadronComponent;`, { window: { fichas: { crear: () => ({}) } }, document: {}, console },
+  );
+  const pedidas = [];
+  const padron = Object.create(PadronComponent.prototype);
+  padron.estado = { paginaActual: 1, totalPaginas: 3 };
+  padron.actualizarTabla = () => pedidas.push(padron.estado.paginaActual);
+  for (const p of [0, 1, 4, NaN, 2, 2, 3]) padron.irAPagina(p);
+  assert.deepEqual(pedidas, [2, 3]);
+});
+
+test('refrescar un comicio no pide los fiscales de cada mesa si no se estan mirando (FE-015)', () => {
+  const fuente = leer('src', 'components', 'ComicioComponent.js');
+  const cuerpo = fuente.slice(fuente.indexOf('async entrarAComicio('), fuente.indexOf('volverAlListado() {'));
+  const llamadas = cuerpo.match(/.*cargarAsignacionesDelComicio\(\).*/g) || [];
+  assert.equal(llamadas.length, 1);
+  assert.match(llamadas[0], /subTabActual === 'fiscales'/);
+});
