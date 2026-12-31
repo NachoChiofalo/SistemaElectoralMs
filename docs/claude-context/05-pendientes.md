@@ -51,5 +51,4 @@ Lo sin confirmar o sin resolver. Las historias están en el
 |---|---|
 | P17 | `verificar-componentes.js` dio 89/90 (tabla de Resultados con desplazamiento), con datos sintéticos; confirmar en la máquina de desarrollo |
 | P18 | La paginación del padrón pide páginas fuera de rango (ítem 030) |
-| P19 | ⏳ Los 126 [hallazgos](../qa/hallazgos.md) no se reverificaron contra el código |
 | P20 | Comentarios en `src/`, `test/` y `scripts/` todavía apuntan a las rutas viejas de `docs/` (no se tocó código) |

@@ -14,4 +14,4 @@
 - **Secretos:** solo en variables de entorno; `.env.example` los enumera.
 
 Riesgos abiertos: P1 y P6 en [pendientes](../claude-context/05-pendientes.md). Hallazgos de la
-revisión de código: [hallazgos](../qa/hallazgos.md) (P19).
+revisión de código: [hallazgos](../qa/hallazgos.md#reverificación-2026-12-31).

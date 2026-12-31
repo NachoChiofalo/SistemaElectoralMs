@@ -111,7 +111,7 @@ no se reusa.
 | 049 | Corregir los hallazgos de QA restantes | Cada QA medio o bajo queda corregido o descartado con motivo | 8 | 048 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-002 a 004, 010, 011, 017, 018 y 020 a 022 corregidos, sin desplegar; 019 en parte (sin límite de pedidos); falta 016 |
 | 031 | Entender los reinicios en Render | Causa identificada con los eventos de Render y documentada | 1 | 043 |  |  |
 | 010 | Sesiones en Redis | Invalidación exacta con dos instancias | 8 | — |  | Solo si se corren dos instancias |
-| 045 | Hallazgos abiertos de la revisión de código | Cada abierto de [hallazgos](../qa/hallazgos.md) queda cerrado o descartado con motivo | 13 | — |  | P19. Conviene partirla al tomarla |
+| 045 | Hallazgos abiertos de la revisión de código | Cada abierto de [hallazgos](../qa/hallazgos.md) queda cerrado o descartado con motivo | 13 | — | 🟡 | Reverificados el 2026-12-31: 27 abiertos y 5 en parte ([hallazgos](../qa/hallazgos.md#reverificación-2026-12-31)) |
 
 ## Orden propuesto
 

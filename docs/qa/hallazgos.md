@@ -1,8 +1,9 @@
 # Hallazgos de la revisión de código
 
-Estado de los 126 hallazgos `FE-`, `BE-`, `DB-` y grupos `Gx`, tal como estaba en el backlog al
-armar el plan. ⬛ cerrado · 🟢 en parte · sin marca: abierto. ⏳ No se reverificaron contra el código
-(P19). Los abiertos se toman con la historia 045 del [plan](../gestion/plan-implementacion.md).
+Estado de los 126 hallazgos `FE-`, `BE-`, `DB-` y grupos `Gx`. ⬛ cerrado · 🟢 en parte · sin
+marca: abierto. Reverificados contra el código el 2026-12-31 ([resultado](#reverificación-2026-12-31));
+los abiertos se toman con la historia 045 del [plan](../gestion/plan-implementacion.md). Los relatos
+de cada grupo son los originales y describen el momento en que se escribieron.
 
 El detalle de cada uno (impacto y solución propuesta) está en los originales, que dicen "nada
 corregido" porque no se actualizaron: [frontend](../archivo/BACKLOG-FRONTEND.md),
@@ -109,7 +110,7 @@ una reimportación de padrón — una decisión de producto distinta, ver el raz
 completo en la spec); sigue como hallazgo Alta suelto hasta que se decida tratarlo
 aparte.
 
-**⬛ G3 — Ciclo de vida de sesión: el token queda expuesto y no se invalida correctamente**
+**🟢 G3 — Ciclo de vida de sesión: el token queda expuesto y no se invalida correctamente**
 *(Seguridad · Frontend, Backend, Base de datos · FE-002, FE-012, BE-001, BE-002, DB-002)*
 
 El frontend guarda el JWT y los datos de rol en `localStorage`, legible por cualquier
@@ -183,7 +184,7 @@ sirve para nada.
 
 ## Hallazgos de severidad alta de la revisión de código (FE/BE/DB)
 
-**G2 — Comicio/Fiscales/Padrón: borrados en cascada que destruyen historial sin
+**🟢 G2 — Comicio/Fiscales/Padrón: borrados en cascada que destruyen historial sin
 protección** *(Bug/Diseño · Backend, Base de datos · BE-010, BE-027, DB-006, DB-009,
 DB-022)*
 
@@ -208,7 +209,7 @@ independientes con el mismo origen. Escapar el dato en las tres pantallas es la
 corrección inmediata y suficiente; normalizar `circuito` en el esquema no es urgente para
 la seguridad pero reduce la superficie de origen si se hace.
 
-**🟢 G5 (parcial: FE-007, FE-026, BE-022 y DB-013 hechos; falta DB-005, que es decisión de producto) — Integridad del DNI en el padrón: validación y constraints inconsistentes en cada
+**⬛ G5 — Integridad del DNI en el padrón: validación y constraints inconsistentes en cada
 capa** *(Bug/Inconsistencia · Frontend, Backend, Base de datos · FE-007, FE-026, BE-022,
 DB-013, DB-005)*
 
@@ -301,7 +302,7 @@ actual.
 | ⬛ DB-018 | `usuarios.rol_id` nullable sin `NOT NULL` | Diseño | Base de datos |
 | ⬛ DB-020 | `color` de fuerza sin `CHECK` a nivel de esquema | Diseño | Base de datos |
 | ⬛ DB-021 | Índices redundantes con PK compuesta en tablas de comicio | Performance/Mantenibilidad | Base de datos |
-| ⬛ DB-023 | Sin `created_at`/`updated_at` en tablas núcleo electoral | Mantenibilidad/Diseño | Base de datos |
+| 🟢 DB-023 | Sin `created_at`/`updated_at` en tablas núcleo electoral | Mantenibilidad/Diseño | Base de datos |
 | ⬛ DB-024 | Enums de dominio sin CHECK en schema `elecciones` | Diseño | Base de datos |
 | DB-026 | Scripts SQL viejos con credenciales fijas en worktree no releaseado | Seguridad | Base de datos |
 
@@ -328,8 +329,8 @@ actual.
 | ⬛ FE-045 | Endpoint hardcodeado sin método dedicado en Resultados | Mantenibilidad | Frontend |
 | ⬛ FE-046 | Redirección duplicada en flujo de 401 | Mantenibilidad | Frontend |
 | ⬛ FE-047 | Botones de icono sin texto accesible (Usuarios) | UX/Accesibilidad | Frontend |
-| 🟢 FE-048 (roles y etiquetas hechos, falta el focus trap) | Modales de Usuarios sin `role="dialog"`/focus trap | UX/Accesibilidad | Frontend |
-| FE-049 | Código duplicado en export/selects (ApiService/Usuarios) | Mantenibilidad | Frontend |
+| ⬛ FE-048 | Modales de Usuarios sin `role="dialog"`/focus trap | UX/Accesibilidad | Frontend |
+| 🟢 FE-049 | Código duplicado en export/selects (ApiService/Usuarios) | Mantenibilidad | Frontend |
 | ⬛ FE-050 | `NavbarComponent` setea username dos veces | Mantenibilidad | Frontend |
 | ⬛ FE-051 | Contraseña no se limpia tras login fallido | UX | Frontend |
 | ⬛ FE-052 | `MODULES_CONFIG` es código muerto (dashboard.js) | Mantenibilidad | Frontend |
@@ -340,14 +341,14 @@ actual.
 | ⬛ BE-033 | Orden de migraciones depende de disciplina de nombres | Mantenibilidad | Backend |
 | ⬛ BE-034 | Orígenes CORS de localhost hardcodeados en producción | Mantenibilidad | Backend |
 | ⬛ BE-035 | `crossOriginEmbedderPolicy: false` sin justificación | Mantenibilidad | Backend |
-| ⬛ BE-036 | Límite de body 10MB antes de auth/rate limit específico | Performance/Seguridad | Backend |
+| 🟢 BE-036 | Límite de body 10MB antes de auth/rate limit específico | Performance/Seguridad | Backend |
 | ⬛ BE-037 | Sin `server.requestTimeout` explícito | Performance/Seguridad | Backend |
 | ⬛ BE-038 | `auditoria/estadisticas` sin límite en `porUsuario`/`porTipo` | Performance | Backend |
 | ⬛ BE-039 | Inconsistencia de forma de respuesta en listado de auditoría | Inconsistencia | Backend |
 | ⬛ BE-040 | Sin normalización de `username` | Mantenibilidad | Backend |
 | ⬛ BE-041 | Código muerto y columnas de export duplicadas | Mantenibilidad | Backend |
 | BE-042 | `guardarDetalle` hace 5 round-trips por escritura | Performance | Backend |
-| BE-043 | Opciones políticas duplicadas entre JS y `CHECK` SQL | Mantenibilidad | Backend |
+| ⬛ BE-043 | Opciones políticas duplicadas entre JS y `CHECK` SQL | Mantenibilidad | Backend |
 | ⬛ BE-044 | Rango inicio/fin sin sentido con 0 filas | Inconsistencia | Backend |
 | BE-045 | `fileFilter` de multer confía en mimetype/extensión del cliente | Seguridad | Backend |
 | ⬛ BE-046 | Sin validación de rango para `anioNac` | Bug | Backend |
@@ -366,7 +367,7 @@ actual.
 | ⬛ DB-034 | `active_sessions.last_activity` sin índice | Performance | Base de datos |
 | ⬛ DB-035 | Falta índice de soporte para lado no-líder de FKs RESTRICT | Performance | Base de datos |
 | DB-036 | Sin UNIQUE que impida fuerzas duplicadas por nombre en un comicio | Diseño | Base de datos |
-| DB-037 | `mesas.numero` sin CHECK > 0, `fiscales.dni` sin UNIQUE | Diseño | Base de datos |
+| 🟢 DB-037 | `mesas.numero` sin CHECK > 0, `fiscales.dni` sin UNIQUE | Diseño | Base de datos |
 | DB-038 | Ventana horaria de fiscalización hardcodeada como CHECK | Mantenibilidad | Base de datos |
 | ⬛ DB-039 | `cantidad_lugares`/`orden` sin cota inferior en Listas | Diseño | Base de datos |
 | DB-040 | Tablas obsoletas `comicio_listas`/`votos_lista` no eliminadas | Mantenibilidad | Base de datos |
@@ -374,6 +375,33 @@ actual.
 | DB-042 | Dos convenciones de timestamp dentro del módulo padron | Mantenibilidad | Base de datos |
 | DB-043 | Sin Row Level Security habilitado en ninguna tabla *(informativo)* | Seguridad | Backend, Base de datos |
 
+
+## Reverificación 2026-12-31
+
+Lectura y búsqueda en el código de la rama; no se probó en pantalla ni contra producción.
+
+**Siguen abiertos (27)**
+
+| Área | IDs |
+|---|---|
+| Pantallas | FE-002 (token en `localStorage`), FE-015, FE-028, FE-029, FE-033, FE-035, FE-037, FE-056 |
+| Servidor | BE-042, BE-045, BE-052, BE-053, BE-054 |
+| Base de datos | DB-007, DB-014, DB-017, DB-027, DB-028, DB-029, DB-030, DB-032, DB-036, DB-038, DB-040, DB-041, DB-042, DB-043 |
+
+**En parte**
+
+| ID | Qué falta |
+|---|---|
+| BE-027 (G2) | Borrar un fiscal arrastra sus asignaciones y la auditoría guarda solo al fiscal (P14) |
+| BE-036 | El login quedó limitado (QA-014); el resto de las rutas sigue admitiendo 10 MB antes de autenticar |
+| DB-023 | Solo mesas y asignaciones tienen `updated_at` |
+| DB-037 | `mesas.numero` tiene su `CHECK`; `fiscales.dni` no es único |
+| FE-049 | La descarga quedó unificada; los dos `<select>` de roles siguen duplicados |
+
+**No se pueden comprobar desde el repositorio:** DB-001 (copia de seguridad en una máquina), DB-010
+(rol de la base en producción), DB-026 (worktree local), y si G6 está aplicada en producción.
+
+**Cerrados por decisión, sin cambio de código:** DB-015 (email sin `UNIQUE`) y DB-033.
 
 ## Resumen numérico de la revisión de código
 
