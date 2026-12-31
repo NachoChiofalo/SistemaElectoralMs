@@ -31,7 +31,7 @@ class AuthService {
   /**
    * Autentica y abre sesion.
    *
-   * @throws {AppError} 401 con credenciales invalidas, 403 si el usuario esta inactivo.
+   * @throws {AppError} 401 con credenciales invalidas, 403 si la clave es correcta y el usuario esta inactivo.
    */
   async login(username, password, req) {
     const ip = ipDeRequest(req);
@@ -51,20 +51,6 @@ class AuthService {
       throw errores.noAutenticado('Credenciales invalidas');
     }
 
-    if (!usuario.activo) {
-      await this.auditoria.registrar({
-        usuario_id: usuario.id,
-        usuario_nombre: usuario.nombre_completo,
-        usuario_username: usuario.username,
-        operacion: 'LOGIN_FALLIDO',
-        entidad: 'SESION',
-        entidad_id: usuario.id,
-        detalles: 'Intento de login fallido: usuario inactivo',
-        ip_address: ip,
-      });
-      throw errores.sinPermiso('Usuario inactivo');
-    }
-
     const passwordValida = await bcrypt.compare(password, usuario.password_hash);
     if (!passwordValida) {
       await this.auditoria.registrar({
@@ -78,6 +64,21 @@ class AuthService {
         ip_address: ip,
       });
       throw errores.noAutenticado('Credenciales invalidas');
+    }
+
+    // Despues de la clave: sin ella, una cuenta inactiva responde como una inexistente (QA-003).
+    if (!usuario.activo) {
+      await this.auditoria.registrar({
+        usuario_id: usuario.id,
+        usuario_nombre: usuario.nombre_completo,
+        usuario_username: usuario.username,
+        operacion: 'LOGIN_FALLIDO',
+        entidad: 'SESION',
+        entidad_id: usuario.id,
+        detalles: 'Intento de login fallido: usuario inactivo',
+        ip_address: ip,
+      });
+      throw errores.sinPermiso('Usuario inactivo');
     }
 
     const tokens = await this.abrirSesion(usuario);

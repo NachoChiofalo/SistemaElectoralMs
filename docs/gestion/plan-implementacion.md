@@ -108,7 +108,7 @@ no se reusa.
 | 046 | E2E en el CI | Los recorridos del [plan de testing](plan-testing.md) y `verificar-*` corren en cada PR contra una base descartable | 8 | 040 |  | Plan de testing |
 | 047 | Prueba de carga de resultados | Tiempos de `resultados/*` medidos con un padrón sintético y un objetivo acordado | 3 | — |  | ⏳ falta el objetivo |
 | 048 | Corregir los hallazgos de QA de severidad alta | QA-001, QA-005, QA-006, QA-007, QA-008, QA-009, QA-012, QA-013, QA-014, QA-015: revisados, corregidos o descartados por escrito; su test pasa sin `todo` | 13 | 043 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-001, 005 a 009 y 012 a 015 corregidos, sin desplegar ni revisar |
-| 049 | Corregir los hallazgos de QA restantes | Cada QA medio o bajo queda corregido o descartado con motivo | 8 | 048 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-002, 004, 010, 011, 017 y 020 a 022 corregidos, sin desplegar; faltan 003, 016, 018 y 019 |
+| 049 | Corregir los hallazgos de QA restantes | Cada QA medio o bajo queda corregido o descartado con motivo | 8 | 048 | 🟡 | [Hallazgos](../qa/hallazgos.md). QA-002 a 004, 010, 011, 017, 018 y 020 a 022 corregidos, sin desplegar; 019 en parte (sin límite de pedidos); falta 016 |
 | 031 | Entender los reinicios en Render | Causa identificada con los eventos de Render y documentada | 1 | 043 |  |  |
 | 010 | Sesiones en Redis | Invalidación exacta con dos instancias | 8 | — |  | Solo si se corren dos instancias |
 | 045 | Hallazgos abiertos de la revisión de código | Cada abierto de [hallazgos](../qa/hallazgos.md) queda cerrado o descartado con motivo | 13 | — |  | P19. Conviene partirla al tomarla |

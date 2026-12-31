@@ -17,7 +17,6 @@ const fs = require('fs');
 const { config } = require('./config');
 const db = require('./db');
 const { logger, middlewareAcceso } = require('./logger');
-const sesiones = require('./security/sessions');
 const { requireAuth } = require('./security/authorize');
 const { manejadorErrores, manejadorNoEncontrado } = require('./errors');
 const { montarEstaticos } = require('./estaticos');
@@ -136,23 +135,15 @@ function crearApp(modulos) {
   app.use(express.urlencoded({ extended: true, limit: config.http.limiteBody }));
 
   // Health check: fuera del rate limit y sin autenticacion, lo consulta el orquestador.
+  // Publico: dice solo si esta en linea. El detalle del error queda en el log (QA-019).
   app.get('/health', async (req, res) => {
-    let base = { conectada: false };
     try {
-      base = { conectada: true, latenciaMs: await db.verificar(), pool: db.estado() };
+      await db.verificar();
+      res.json({ status: 'OK' });
     } catch (error) {
-      base.error = error.message;
+      logger.warn('Health check: la base no responde', { error: error.message });
+      res.status(503).json({ status: 'DEGRADED' });
     }
-
-    res.status(base.conectada ? 200 : 503).json({
-      status: base.conectada ? 'OK' : 'DEGRADED',
-      service: 'sistema-electoral',
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-      db: base,
-      sesiones: sesiones.estado(),
-      memoria: { rssMb: Math.round(process.memoryUsage().rss / 1048576) },
-    });
   });
 
   const { services, montados } = registrarModulos(app, modulos);

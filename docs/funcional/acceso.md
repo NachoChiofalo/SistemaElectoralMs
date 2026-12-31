@@ -2,7 +2,8 @@
 
 ## Sesión ✅
 - Login con usuario y contraseña. Usuario sin distinguir mayúsculas. El mensaje de error no revela
-  si el usuario existe. Un usuario inactivo no entra.
+  si el usuario existe. Un usuario inactivo no entra, y solo con la clave correcta se entera de que
+  está inactivo.
 - **Una sesión por cuenta:** un login nuevo cierra la anterior (R-04).
 - Se cierra por inactividad (30 minutos por defecto, configurable) y ya no se puede renovar: hay que
   volver a entrar.

@@ -128,8 +128,8 @@ test('/health responde 503 cuando la base no esta disponible', async (t) => {
 
   const cuerpo = await res.json();
   assert.equal(cuerpo.status, 'DEGRADED');
-  assert.equal(cuerpo.db.conectada, false);
-  assert.equal(typeof cuerpo.uptime, 'number');
+  // Publico: ni el error de la base ni el estado interno (QA-019).
+  assert.deepEqual(Object.keys(cuerpo), ['status']);
 });
 
 test('el token conserva el formato que emitia auth-service', () => {

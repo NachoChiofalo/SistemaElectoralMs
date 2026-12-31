@@ -10,7 +10,7 @@
 - **CSP:** `script-src 'self'` sin `unsafe-inline`; `style-src` todavía lo permite.
 - **XSS:** todo dato de usuario en una plantilla pasa por `escaparHtml`.
 - **Base:** consultas parametrizadas; auditoría de solo inserción.
-- **Logs:** el logger oculta credenciales.
+- **Logs:** el logger oculta credenciales; las rutas se registran sin la consulta ni el DNI.
 - **Secretos:** solo en variables de entorno; `.env.example` los enumera.
 
 Riesgos abiertos: P1 y P6 en [pendientes](../claude-context/05-pendientes.md). Hallazgos de la

@@ -247,7 +247,7 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
     });
 
   await t.test('ACC-16 / QA-003: con clave mala, una cuenta inactiva responde igual que una inexistente',
-    { todo: 'QA-003' }, async () => {
+    async () => {
       const id = await crearUsuario('inactiva', 'consultor');
       await db.query('UPDATE usuarios SET activo = false WHERE id = $1', [id]);
 
@@ -257,5 +257,8 @@ test('sesion y usuarios contra Postgres real', { skip: !base && 'requiere DATABA
       };
 
       assert.deepEqual(await intentar('inactiva'), await intentar('no-existe'));
+
+      const conClave = await pedir('POST', '/api/auth/login', { body: { username: 'inactiva', password: app.CLAVE } });
+      assert.equal(conClave.status, 403, 'quien sabe la clave se entera de que esta inactiva');
     });
 });

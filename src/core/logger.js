@@ -71,6 +71,17 @@ const logger = {
 };
 
 /**
+ * Ruta sin datos personales, para los registros: sin la consulta (nombre, domicilio, filtro de
+ * opcion) y sin el DNI (QA-018).
+ */
+function rutaParaLog(url) {
+  return String(url)
+    .split('?')[0]
+    .replace(/\/(votantes|relevamientos|detalle-votante)\/[^/]+/g, '/$1/:dni')
+    .replace(/\/\d{6,}(?=\/|$)/g, '/:dni');
+}
+
+/**
  * Middleware de acceso. Una linea por request, al terminar, con la duracion real.
  * Los health checks se loguean en debug para no inundar en produccion.
  */
@@ -82,7 +93,7 @@ function middlewareAcceso(req, res, next) {
     const esRuido = req.path === '/health' && res.statusCode < 400;
     const nivel = res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : esRuido ? 'debug' : 'info';
 
-    emitir(nivel, `${req.method} ${req.originalUrl} ${res.statusCode}`, {
+    emitir(nivel, `${req.method} ${rutaParaLog(req.originalUrl)} ${res.statusCode}`, {
       ms: Math.round(ms),
       usuario: req.user?.username,
     });
@@ -91,4 +102,4 @@ function middlewareAcceso(req, res, next) {
   next();
 }
 
-module.exports = { logger, middlewareAcceso };
+module.exports = { logger, middlewareAcceso, rutaParaLog };

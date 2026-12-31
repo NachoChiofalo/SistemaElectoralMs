@@ -25,7 +25,7 @@ Todos exigen token salvo `POST /api/auth/login`, `/logout`, `/refresh` y `GET /h
 | `/api/listas` | `GET`; `POST/PUT/DELETE` | `listas.view` / `listas.edit` |
 | `/api/comicio` | fuerzas, comicios, mesas, votos, métricas | `comicio.view` / `comicio.edit` |
 | `/api/fiscales` | fiscales, asignaciones por mesa, agenda por comicio | `fiscales.view` / `fiscales.edit` |
-| `/health` | estado del proceso y la base | público |
+| `/health` | solo `status`: `OK` o `DEGRADED` (503) | público |
 
 ## Permisos
 

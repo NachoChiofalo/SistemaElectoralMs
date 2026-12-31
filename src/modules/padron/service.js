@@ -285,7 +285,6 @@ class PadronService {
     // dato que despues permite decidir el item 014 (señal de presencia) con un numero en
     // vez de una intuicion.
     this.logger.info('Conflicto de edicion en un relevamiento', {
-      dni,
       usuario: req?.user?.username ?? null,
       versionEnviada: versionEsperada,
       versionActual: actual.version,

@@ -6,7 +6,7 @@
  */
 
 const { config } = require('./config');
-const { logger } = require('./logger');
+const { logger, rutaParaLog } = require('./logger');
 
 class AppError extends Error {
   constructor(mensaje, status = 500, codigo = undefined, detalles = undefined) {
@@ -96,9 +96,9 @@ function manejadorErrores(error, req, res, next) {
   const traducido = traducir(error);
 
   if (!traducido) {
-    logger.error(`Error no manejado en ${req.method} ${req.originalUrl}`, error);
+    logger.error(`Error no manejado en ${req.method} ${rutaParaLog(req.originalUrl)}`, error);
   } else if (traducido.status >= 500) {
-    logger.error(`${traducido.message} en ${req.method} ${req.originalUrl}`, { codigo: traducido.codigo });
+    logger.error(`${traducido.message} en ${req.method} ${rutaParaLog(req.originalUrl)}`, { codigo: traducido.codigo });
   }
 
   const status = traducido?.status ?? 500;

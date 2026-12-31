@@ -901,7 +901,7 @@ test('migraciones contra Postgres real', { skip: SKIP && 'requiere DATABASE_URL_
       const res = await fetch(`http://127.0.0.1:${servidor.address().port}/health`);
       const body = await res.json();
       assert.equal(res.status, 200);
-      assert.equal(body.db.conectada, true);
+      assert.deepEqual(body, { status: 'OK' });
     } finally {
       await new Promise((resolve) => servidor.close(resolve));
     }
